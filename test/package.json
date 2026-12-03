@@ -1,11 +1,11 @@
 {
-	"name": "test",
+	"name": "hue-test-place",
 	"packageManager": "bun@1.3.1",
 	"scripts": {
-		"build": "rojo build -o ./release.rbxlx",
-		"compile": "rbxtsc -p ./src -i ./out/include",
-		"watch": "rbxtsc -p ./src -i ./out/include -w",
-		"dev": "concurrently \"rojo serve\" \"turbo run watch\""
+		"build": "bun run compile && rojo build -o ./release.rbxlx",
+		"compile": "rbxtsc -p tsconfig.json -i ./out/include",
+		"watch": "rbxtsc -p tsconfig.json -i ./out/include -w",
+		"dev": "bun run compile && concurrently \"rojo serve\" \"bun run watch\""
 	},
 	"dependencies": {
 		"@flamework/components": "^1.3.2",

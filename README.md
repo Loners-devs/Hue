@@ -1,16 +1,10 @@
-**THIS WAS MADE SO I COULD EASILY SETUP PACKAGES**
+# Hue
 
-**TESTING**
+A fresh Roblox-TS UI package. Start in `src/index.ts`.
 
-* Change the alias for your package inside of test/tsconfig.ts 
+Install dependencies with `bun install` and `bun install --cwd test`.
 
-**INFO**
+- `bun run test:place` builds `test/release.rbxlx`. Open it in Roblox Studio and press Play.
+- `bun run test:dev` starts Rojo and watches Hue and the test scripts. Connect Studio with the Rojo plugin.
 
-* I hide some folders using .vscode/settings.json - **CHANGE IF NEEDED**
-* Create NPM Token and add it inside of .npmrc.template and rename to .npmrc
-
-**REQUIRED**
-
-* CTRL+SHIFT+F YOUR_ everything outside the README.md needs to be changed to your liking
-
-**THATS ALL | ENJOY**
+The test place compiles Hue directly from this checkout. The client smoke test lives in `test/src/client/index.client.ts`.

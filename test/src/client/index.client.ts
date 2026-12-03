@@ -1,7 +1,4 @@
-// Packages
-import { Flamework } from "@flamework/core";
+import { ReplicatedStorage } from "@rbxts/services";
 
-Flamework.addPaths("src/client/interface/apps");
-Flamework.addPaths("src/client/controllers");
-
-Flamework.ignite();
+const Hue = require(ReplicatedStorage.WaitForChild("Hue") as ModuleScript);
+print("Hue test place loaded", Hue);

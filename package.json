@@ -1,26 +1,28 @@
 {
-	"name": "YOUR_PACKAGE_NAME",
-	"version": "YOUR_PACKAGE_VERSION",
-	"description": "YOUR_PACKAGE_DESCRIPTION",
+	"name": "@rbxts/hue",
+	"version": "0.0.0",
+	"description": "A reactive UI package for Roblox.",
 	"main": "out/init.lua",
 	"types": "out/index.d.ts",
 	"packageManager": "bun@1.3.1",
 	"scripts": {
 		"login": "bunx npm login --auth-type=legacy",
-		"compile": "rbxtsc -p ./src -i ./out/include",
-		"compile-all": "bunx run compile && rm -rf test/node_modules/@rbxts/forge && cp -r out test/node_modules/@rbxts/forge"
+		"compile": "rbxtsc -p tsconfig.json -i ./out/include",
+		"watch": "bun run compile --watch",
+		"test:place": "bun run compile && bun run --cwd test build",
+		"test:dev": "bun run compile && concurrently \"bun run watch\" \"bun run --cwd test dev\""
 	},
 	"keywords": [
 		"roblox-ts"
 	],
-	"author": "YOUR_NAME",
+	"author": "Loner1536",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "YOUR_REPO_URL"
+		"url": "https://github.com/Loner1536/Hue.git"
 	},
 	"bugs": {
-		"url": "YOUR_REPO_URL_ISSUES"
+		"url": "https://github.com/Loner1536/Hue/issues"
 	},
 	"files": [
 		"out",

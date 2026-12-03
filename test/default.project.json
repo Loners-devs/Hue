@@ -1,5 +1,5 @@
 {
-	"name": "rbxts-packages-test",
+	"name": "Hue Test Place",
 	"emitLegacyScripts": false,
 	"globIgnorePaths": [
 		"**/jest.config.luau/**",
@@ -20,9 +20,7 @@
 		},
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
-			"TS": {
-				"$path": "out/src/client"
-			},
+			"Hue": { "$path": "../out" },
 			"TSShared": {
 				"$path": "out/src/shared"
 			},
@@ -47,6 +45,11 @@
 
 			"stories": {
 				"$path": "out/src/stories"
+			}
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"HueTest": { "$path": "out/src/client" }
 			}
 		},
 		"Workspace": {
