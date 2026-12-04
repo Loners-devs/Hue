@@ -1,11 +1,17 @@
 // Reactive
-import createEffect from "../reactive/createEffect";
+import { isBinding, observeBinding } from "./binding";
 import { createCleanup } from "../scope";
 
-const classNames = new Map<string, string>();
-for (const entry of game.GetService("ReflectionService").GetClasses()) {
-    const name = (entry as { Name: string }).Name;
-    classNames.set(name.lower(), name);
+let classNames: Map<string, string> | undefined;
+function getClassNames() {
+    if (classNames !== undefined) return classNames;
+    const names = new Map<string, string>();
+    for (const entry of game.GetService("ReflectionService").GetClasses()) {
+        const name = (entry as { Name: string }).Name;
+        names.set(name.lower(), name);
+    }
+    classNames = names;
+    return names;
 }
 
 function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
@@ -19,7 +25,7 @@ function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
 }
 
 export default function create<T extends Hue.Instance.Tag>(tag: T) {
-    const name = classNames.get(tag);
+    const name = getClassNames().get(tag);
     assert(name !== undefined, `Unknown Hue instance tag: ${tag}`);
 
     return (properties: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[T]>) => {
@@ -33,21 +39,15 @@ export default function create<T extends Hue.Instance.Tag>(tag: T) {
             }
             if (!typeIs(key, "string")) continue;
 
-            if (typeIs(value, "function")) {
-                const member = members[key];
-
-                if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
-                    const connection = member.Connect(value);
-                    createCleanup(() => connection.Disconnect());
-
-                    continue;
-                } else {
-                    createEffect<unknown>(value, (result) => {
-                        members[key] = result;
-                    });
-
-                    continue;
-                }
+            if (isBinding(value)) {
+                observeBinding(value, (result) => { members[key] = result; });
+                continue;
+            }
+            const member = members[key];
+            if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
+                const connection = member.Connect(value);
+                createCleanup(() => connection.Disconnect());
+                continue;
             }
 
             members[key] = value;

@@ -2,6 +2,7 @@ let currentScope: Hue.Scope.Object | undefined;
 let count = 0;
 
 function dispose(scope: Hue.Scope.Object) {
+    if (scope.disposed) return;
     scope.disposed = true;
 
     while (scope.children.size() > 0) {

@@ -55,7 +55,7 @@ declare namespace Hue {
         type Tag = keyof ClassByTag;
         type Name = ExtractKeys<CreatableInstances, Allowed>;
 
-        type MaybeSignal<T> = T | Signal.Getter<T>;
+        type MaybeSignal<T> = T | import("./renderer/binding").Binding<T>;
         type Events<I extends Instance> = {
             [K in InstanceEventNames<I>]?: I[K] extends RBXScriptSignal<infer Handler> ? Handler : never;
         };

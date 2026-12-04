@@ -1,0 +1,11 @@
+
+  rotor v2.2.1  -  Hue
+
+  ok  compiled 1 file in 86 ms
+    2 written - 11 files/s
+
+Reactive fan-out: 500 observers, 20000 writes, 1 measured samples (+1 warmup)
+sample,implementation,setup_ms,updates_ms,dispose_ms,callbacks,checksum
+1,Hue,1.831436,7295.235725,0.737270,10000500,100005000000
+1,Vide,0.495447,5064.441933,0.130602,10000500,100005000000
+1,React binding,0.879222,941.302779,0.084891,10000500,100005000000
