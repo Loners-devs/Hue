@@ -1,6 +1,10 @@
 # Hue
 
-A fresh Roblox-TS UI package. Start in `src/index.ts`.
+Hue is a very early, future-facing interface library for Roblox, written in roblox-ts and heavily based on SolidJS 2.0.
+
+The library is still far from ready for general use. Its APIs, architecture, and behavior are expected to evolve significantly as development continues.
+
+Start in `src/index.ts`.
 
 From the Hue repo root, run `rokit install` and `bun install`. Then run `bun link` to register this checkout as `@rbxts/hue`, followed by `bun install --cwd place` to install the place dependencies.
 
