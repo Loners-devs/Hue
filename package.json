@@ -4,13 +4,12 @@
 	"description": "A reactive UI package for Roblox.",
 	"main": "out/init.luau",
 	"types": "out/index.d.ts",
-	"packageManager": "bun@1.3.1",
+	"packageManager": "bun@1.3.4",
 	"scripts": {
 		"build": "bun run compile && rojo build place/default.project.json -o place/release.rbxlx",
 		"compile": "rotor build --type package && bun run --cwd place compile",
 		"dev": "bun run compile && concurrently --kill-others \"bun scripts/watch.mjs\" \"rojo serve place/default.project.json\"",
 		"ui": "bun run compile && rur-native --project place/default.project.json",
-		"bench": "bun run bench/index.ts",
 		"test": "bun src/tests/run-hue-tests.mjs"
 	},
 	"keywords": [
@@ -35,13 +34,13 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"@rbxts/lunit": "^4.4.1",
 		"@rbxts/services": "^1.6.0",
-		"@rbxts/set-timeout": "^1.1.2",
-		"@rbxts/ui-labs": "^2.4.2",
-		"concurrency": "^0.1.4"
+		"@rbxts/set-timeout": "^1.1.2"
 	},
 	"devDependencies": {
+		"@rbxts/lunit": "^4.4.1",
+		"@rbxts/ui-labs": "^2.4.2",
+		"concurrency": "^0.1.4",
 		"@rbxts/compiler-types": "3.0.0-types.0",
 		"@biomejs/biome": "^2.6.10",
 		"@rbxts/types": "^1.0.964",
