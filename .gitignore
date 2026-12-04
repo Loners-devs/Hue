@@ -98,3 +98,6 @@ Desktop.ini
 .turbo/
 .pnp/
 .pnp.js
+
+# Studio immediate benchmark compiler output
+/bench/studio-immediate/compiled/
