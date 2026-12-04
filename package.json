@@ -39,14 +39,15 @@
 	"dependencies": {
 		"@rbxts/services": "^1.6.0",
 		"@rbxts/set-timeout": "^1.1.2",
+		"@rbxts/ui-labs": "^2.4.2",
 		"concurrently": "^9.2.1",
 		"turbo": "^2.8.10"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.3.7",
 		"@rbxts/compiler-types": "3.0.0-types.0",
 		"@rbxts/lunit": "^4.4.1",
 		"@rbxts/types": "^1.0.891",
+		"prettier": "^3.10.2",
 		"roblox-ts": "3.0.0",
 		"typescript": "^5.9.3"
 	}

@@ -1,5 +1,5 @@
 // Internal
-import Graph from "./graph";
+import Graph from "../graph";
 
 export default function createSignal<T>(initialValue: T): Hue.Signal<T> {
     const node = Graph.node<T>("createSignal");

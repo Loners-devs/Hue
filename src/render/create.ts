@@ -1,11 +1,19 @@
-// Reactive
-import createEffect from "../reactive/createEffect";
-import { createCleanup } from "../scope";
+// Internal
+import Graph from "../graph";
 
-const classNames = new Map<string, string>();
-for (const entry of game.GetService("ReflectionService").GetClasses()) {
-    const name = (entry as { Name: string }).Name;
-    classNames.set(name.lower(), name);
+// Nodes
+import createEffect from "../nodes/useEffect";
+
+const cachedClassNames = new Map<string, string>();
+function buildClassNames() {
+    if (cachedClassNames.size() > 0) {
+        for (const entry of game.GetService("ReflectionService").GetClasses()) {
+            const name = (entry as { Name: string }).Name;
+            cachedClassNames.set(name.lower(), name);
+        }
+    }
+
+    return cachedClassNames;
 }
 
 function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
@@ -19,7 +27,7 @@ function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
 }
 
 export default function create<T extends Hue.Instance.Tag>(tag: T) {
-    const name = classNames.get(tag);
+    const name = buildClassNames().get(tag);
     assert(name !== undefined, `Unknown Hue instance tag: ${tag}`);
 
     return (properties: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[T]>) => {
@@ -38,7 +46,7 @@ export default function create<T extends Hue.Instance.Tag>(tag: T) {
 
                 if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
                     const connection = member.Connect(value);
-                    createCleanup(() => connection.Disconnect());
+                    Graph.onCleanup(() => connection.Disconnect());
 
                     continue;
                 } else {

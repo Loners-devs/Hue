@@ -1,5 +1,5 @@
 // Internal
-import Graph from "./graph";
+import Graph from "../graph";
 
 export default function createMemo<T>(callback: () => T) {
     const node = Graph.node<T>("createMemo");
@@ -12,6 +12,8 @@ export default function createMemo<T>(callback: () => T) {
         value = Graph.run(node, callback);
         Graph.notify(node);
     }
+
+    Graph.onCleanup(() => Graph.dispose(node));
 
     node.flush = flush;
     flush();

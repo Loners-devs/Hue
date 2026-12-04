@@ -1,5 +1,5 @@
 // Internal
-import Graph from "./graph";
+import Graph from "../graph";
 
 export default function root(setup: () => void): Hue.Scope.Cleanup {
     const scope = Graph.scope();

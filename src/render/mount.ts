@@ -1,10 +1,13 @@
-// Reactive
-import Root, { createCleanup } from "../scope";
+// Internal
+import Graph from "../graph";
+
+// Render
+import Root from "./root";
 
 export default function mount(callback: () => Hue.Instance.Allowed, target?: Hue.Instance.Allowed) {
     return Root(() => {
         const view = callback();
-        createCleanup(() => view.Destroy());
+        Graph.onCleanup(() => view.Destroy());
 
         view.Parent = target;
     });

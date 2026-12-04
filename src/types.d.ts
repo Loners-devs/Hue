@@ -10,9 +10,7 @@ declare namespace Hue {
         type Cleanup = () => void;
     }
 
-    type Context<T> = (
-        props: Hue.Context.Props<T>,
-    ) => Hue.Instance.Allowed[] | undefined;
+    type Context<T> = (props: Hue.Context.Props<T>) => Hue.Instance.Allowed[] | undefined;
     namespace Context {
         type Props<T> = {
             value: T;
@@ -35,18 +33,11 @@ declare namespace Hue {
 
         type MaybeSignal<T> = T | Signal.Getter<T>;
         type Events<I extends Instance> = {
-            [K in InstanceEventNames<I>]?: I[K] extends RBXScriptSignal<
-                infer Handler
-            >
-                ? Handler
-                : never;
+            [K in InstanceEventNames<I>]?: I[K] extends RBXScriptSignal<infer Handler> ? Handler : never;
         };
 
         type PropsFor<P> = { [K in keyof P]?: MaybeSignal<P[K]> };
-        type Properties<T extends Name> = PropsFor<
-            WritableInstanceProperties<CreatableInstances[T]>
-        > &
-            Events<CreatableInstances[T]>;
+        type Properties<T extends Name> = PropsFor<WritableInstanceProperties<CreatableInstances[T]>> & Events<CreatableInstances[T]>;
         type ParentProps<T extends Name> = Properties<T> & {
             children?: Child;
             [index: number]: Child;
@@ -58,8 +49,6 @@ declare namespace JSX {
     type Element = Hue.Instance.Allowed | readonly Hue.Instance.Child[];
 
     type IntrinsicElements = {
-        [Tag in Hue.Instance.Tag]: Hue.Instance.ParentProps<
-            Hue.Instance.ClassByTag[Tag]
-        >;
+        [Tag in Hue.Instance.Tag]: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[Tag]>;
     };
 }

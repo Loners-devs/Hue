@@ -14,10 +14,7 @@ export function useContext<T>(context: Hue.Context<T>): T {
     }
 
     const fallback = defaults.get(context);
-    assert(
-        fallback !== undefined,
-        "Expected a context created by createContext",
-    );
+    assert(fallback !== undefined, "Expected a context created by createContext");
 
     return fallback.value as T;
 }

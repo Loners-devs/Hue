@@ -3,12 +3,9 @@ export class Scope {
 
     public disposed = false;
 
+    public readonly contextValues = new Map<Hue.Context.Key, Hue.Context.Value>();
     public readonly cleanups: Hue.Scope.Cleanup[] = [];
     public readonly children: Scope[] = [];
-    public readonly contextValues = new Map<
-        Hue.Context.Key,
-        Hue.Context.Value
-    >();
 
     public parent?: Scope;
 }
@@ -106,6 +103,16 @@ class NodeGraph {
 
         if (!listener.children.has(node)) listener.children.add(node);
         node.parents.add(listener);
+    }
+
+    public untrack<T>(getter: Hue.Signal.Getter<T>) {
+        const listener = this.listener;
+        if (listener) this.listener = undefined;
+
+        const result = getter();
+        this.listener = listener;
+
+        return result;
     }
 
     public notify(node: Node<unknown>) {

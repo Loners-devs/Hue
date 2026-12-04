@@ -2,7 +2,7 @@
 import { Assert, Test } from "@rbxts/lunit";
 
 // Internal
-import createSignal from "./createSignal";
+import createSignal from "./nodes/createSignal";
 import Graph from "./graph";
 
 class createSignalTests {

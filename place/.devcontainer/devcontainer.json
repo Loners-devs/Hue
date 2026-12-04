@@ -27,12 +27,11 @@
 				"luau-lsp.sourcemap.autogenerate": false,
 				"luau-lsp.diagnostics.workspace": false,
 				"luau-lsp.sourcemap.enabled": false,
-				"editor.defaultFormatter": "biomejs.biome",
+				"editor.defaultFormatter": "esbenp.prettier-vscode",
 				"editor.formatOnSave": true,
 				"files.eol": "\n",
 				"typescript.format.semicolons": "insert",
 				"javascript.format.semicolons": "insert",
-				"eslint.run": "onType",
 				"luau-lsp.ignoreGlobs": [
 					"**/include/**",
 					"**/out/**",
@@ -62,7 +61,7 @@
 				"eamodio.gitlens",
 				"oven.bun-vscode",
 				"GitHub.copilot",
-				"biomejs.biome"
+				"esbenp.prettier-vscode"
 			]
 		}
 	}

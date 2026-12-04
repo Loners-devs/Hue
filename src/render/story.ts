@@ -1,15 +1,17 @@
 // Packages
-import type { FunctionStory, GenericStory, HKT, InferCreatedControls } from "@rbxts/ui-labs";
 import { CreateControlStates, CreateGenericStory, UpdateControlStates } from "@rbxts/ui-labs";
+import type { FunctionStory, GenericStory, HKT, InferCreatedControls } from "@rbxts/ui-labs";
 import type { ReturnControls } from "@rbxts/ui-labs/src/ControlTypings/Typing";
 import type { IntrinsicProps } from "@rbxts/ui-labs/src/Typing/Typing";
 import type { GenericProps } from "@rbxts/ui-labs/src/Typing/Generic";
 
-// reactive
-import createSignal from "../reactive/createSignal";
-import { createCleanup } from "../scope";
-
 // Internal
+import Graph from "../graph";
+
+// Reactive
+import createSignal from "../nodes/createSignal";
+
+// Render
 import mount from "./mount";
 
 type Build = (target: Frame) => JSX.Element;
@@ -30,14 +32,8 @@ function resolveView(view: JSX.Element): Hue.Instance.Allowed {
 }
 
 export default function story(build: Build): FunctionStory;
-export default function story<C extends ReturnControls>(
-    options: StoryOptions<C>,
-    build: ControlledBuild<C>,
-): GenericStory<StoryOptions<C>>;
-export default function story<C extends ReturnControls>(
-    options: StoryOptions<C> | Build,
-    build?: ControlledBuild<C>,
-): FunctionStory | GenericStory<StoryOptions<C>> {
+export default function story<C extends ReturnControls>(options: StoryOptions<C>, build: ControlledBuild<C>): GenericStory<StoryOptions<C>>;
+export default function story<C extends ReturnControls>(options: StoryOptions<C> | Build, build?: ControlledBuild<C>): FunctionStory | GenericStory<StoryOptions<C>> {
     if (typeIs(options, "function")) {
         return (target: Frame) => mount(() => resolveView(options(target)), target);
     }
@@ -55,20 +51,15 @@ export default function story<C extends ReturnControls>(
                 return signal;
             });
 
-            createCleanup(
+            Graph.onCleanup(
                 props.subscribe((values) => {
-                    UpdateControlStates(
-                        controls,
-                        props.converted,
-                        values,
-                        (signal: ControlSignal<unknown>, value: unknown) => {
-                            // UI Labs sends the full snapshot, including untouched controls.
-                            if (lastControlValues.get(signal) === value) return;
-                            lastControlValues.set(signal, value);
-                            const [, write] = signal;
-                            write(() => value);
-                        },
-                    );
+                    UpdateControlStates(controls, props.converted, values, (signal: ControlSignal<unknown>, value: unknown) => {
+                        // UI Labs sends the full snapshot, including untouched controls.
+                        if (lastControlValues.get(signal) === value) return;
+                        lastControlValues.set(signal, value);
+                        const [, write] = signal;
+                        write(() => value);
+                    });
                 }),
             );
 
