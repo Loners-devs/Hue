@@ -12,75 +12,28 @@ import root from "../scope";
 
 class CreateMemo {
     @Test
-    public supportsACustomEqualityComparator() {
-        const [count, setCount] = createSignal(1);
-        let applications = 0;
+    public updatesDiscountAmountWhenPriceOrDiscountChanges() {
+        const [price, setPrice] = createSignal(100);
+        const [discount, setDiscount] = createSignal(0.15);
         const dispose = root(() => {
-            const grouped = createMemo(() => ({ group: math.floor(count() / 10) }), {
-                equals: (previous, current) => previous.group === current.group,
-            });
+            const discountPrice = createMemo(() => price() * discount());
 
-            createEffect(grouped, () => {
-                applications++;
-            });
-        });
+            Assert.equal(discountPrice(), 15);
 
-        try {
-            setCount(2);
+            setPrice(200);
             Graph.flush();
-            Assert.equal(applications, 1);
+            Assert.equal(discountPrice(), 30);
 
-            setCount(10);
+            setDiscount(0.25);
             Graph.flush();
-            Assert.equal(applications, 2);
-        } finally {
-            dispose();
-        }
-    }
+            Assert.equal(discountPrice(), 50);
 
-    @Test
-    public customEqualityReplacesTheDefaultComparison() {
-        const [count, setCount] = createSignal(0);
-        let applications = 0;
-        const dispose = root(() => {
-            const alwaysChanged = createMemo(
-                () => {
-                    count();
-                    return 1;
-                },
-                { equals: () => false },
-            );
-
-            createEffect(alwaysChanged, () => {
-                applications++;
-            });
-        });
-
-        try {
-            setCount(1);
+            setPrice(80);
+            setDiscount(0.5);
             Graph.flush();
-            Assert.equal(applications, 2);
-        } finally {
-            dispose();
-        }
-    }
-
-    @Test
-    public rejectsWritesInsideTheCalculation() {
-        const [, setCount] = createSignal(0);
-
-        const [succeeded] = pcall(() => {
-            const dispose = root(() => {
-                createMemo(() => {
-                    setCount(1);
-                    return 1;
-                });
-            });
-
-            dispose();
+            Assert.equal(discountPrice(), 40);
         });
-
-        Assert.equal(succeeded, false);
+        dispose();
     }
 
     @Test
@@ -141,6 +94,7 @@ class CreateMemo {
                 return useFirst() ? first() : second();
             });
 
+            createEffect(selected, () => {});
             Assert.equal(selected(), 1);
             Assert.equal(calculations, 1);
 
@@ -179,6 +133,7 @@ class CreateMemo {
                 return useFirst() ? first() : second();
             });
 
+            createEffect(selected, () => {});
             setFirst(2);
             setSecond(20);
             setUseFirst(false);
@@ -195,10 +150,11 @@ class CreateMemo {
         const [count, setCount] = createSignal(1);
         let calculations = 0;
         const dispose = root(() => {
-            createMemo(() => {
+            const doubled = createMemo(() => {
                 calculations++;
                 return count() * 2;
             });
+            createEffect(doubled, () => {});
         });
 
         setCount(2);

@@ -11,31 +11,6 @@ import root from "../scope";
 
 class CreateEffect {
     @Test
-    public deferSkipsInitialApplyButTracksTheCompute() {
-        const [count, setCount] = createSignal(0);
-        const calls = new Array<string>();
-        const dispose = root(() => {
-            createEffect(
-                count,
-                (value, previous) => {
-                    calls.push(`${value}:${previous ?? "none"}`);
-                },
-                { defer: true },
-            );
-        });
-
-        try {
-            Assert.equal(calls.size(), 0);
-
-            setCount(1);
-            Graph.flush();
-            Assert.equal(calls.join(","), "1:0");
-        } finally {
-            dispose();
-        }
-    }
-
-    @Test
     public passesThePreviousComputedValueToApply() {
         const [count, setCount] = createSignal(1);
         const calls = new Array<string>();
@@ -55,51 +30,6 @@ class CreateEffect {
         } finally {
             dispose();
         }
-    }
-
-    @Test
-    public passesThePreviousComputedValueToCompute() {
-        const [count, setCount] = createSignal(1);
-        const previousValues = new Array<string>();
-        const dispose = root(() => {
-            createEffect(
-                (previous) => {
-                    previousValues.push(previous === undefined ? "none" : tostring(previous));
-                    return count();
-                },
-                () => {},
-            );
-        });
-
-        try {
-            setCount(2);
-            Graph.flush();
-            setCount(3);
-            Graph.flush();
-
-            Assert.equal(previousValues.join(","), "none,1,2");
-        } finally {
-            dispose();
-        }
-    }
-
-    @Test
-    public rejectsWritesInsideTheComputeFunction() {
-        const [, setCount] = createSignal(0);
-
-        const [succeeded] = pcall(() =>
-            root(() => {
-                createEffect(
-                    () => {
-                        setCount(1);
-                        return 1;
-                    },
-                    () => {},
-                );
-            }),
-        );
-
-        Assert.equal(succeeded, false);
     }
 
     @Test

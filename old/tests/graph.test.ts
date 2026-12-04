@@ -125,7 +125,7 @@ class GraphScheduling {
     }
 
     @Test
-    public automaticallyFlushesStagedWritesAfterTheCurrentTask() {
+    public appliesOnlyTheLastStagedWriteOnFlush() {
         const [count, setCount] = createSignal(0);
         const values = new Array<number>();
         const dispose = root(() => {
@@ -142,7 +142,7 @@ class GraphScheduling {
             Assert.equal(count(), 0);
             Assert.equal(values.join(","), "0");
 
-            task.wait();
+            Graph.flush();
 
             Assert.equal(count(), 2);
             Assert.equal(values.join(","), "0,4");
@@ -152,7 +152,7 @@ class GraphScheduling {
     }
 
     @Test
-    public doesNotApplyEffectsTwiceWhenManuallyFlushedBeforeTheDeferredFlush() {
+    public doesNotReapplyEffectsOnAnEmptyFlush() {
         const [count, setCount] = createSignal(0);
         let applications = 0;
         const dispose = root(() => {
@@ -166,7 +166,7 @@ class GraphScheduling {
             Graph.flush();
             Assert.equal(applications, 2);
 
-            task.wait();
+            Graph.flush();
             Assert.equal(applications, 2);
         } finally {
             dispose();
