@@ -1,4 +1,3 @@
-
 import { type Entity, world } from "@rbxts/jecs";
 
 export interface Node {
@@ -21,6 +20,10 @@ export interface Node {
 
 	// Pending update tracking.
 	queued: boolean;
+
+	// Transactional scheduling state.
+	scheduled: boolean;
+	pendingParents: number;
 }
 
 export class Graph {
@@ -29,13 +32,15 @@ export class Graph {
 
 	private readonly nodes: Node[] = [];
 	private readonly pending: Node[] = [];
+	private readonly affectedScratch: Node[] = [];
+	private readonly stackScratch: Node[] = [];
+	private readonly readyScratch: Node[] = [];
 
 	private nextRank = 0;
 	private transactionDepth = 0;
 	private busy = false;
 	private disposed = false;
 
-	// Remembers whether pending updates should use batched propagation.
 	private pendingBatched = false;
 
 	private writable() {
@@ -43,10 +48,7 @@ export class Graph {
 	}
 
 	private check(n: Node) {
-		assert(
-			n.owner === this && n.alive && !this.disposed,
-			"invalid node",
-		);
+		assert(n.owner === this && n.alive && !this.disposed, "invalid node");
 	}
 
 	private createNode(
@@ -74,11 +76,11 @@ export class Graph {
 			seen: seen ?? [],
 
 			queued: false,
+			scheduled: false,
+			pendingParents: 0,
 		};
 
 		this.nodes.push(n);
-
-		// Jecs stores the node component.
 		this.ecs.set(n.entity, this.state, n);
 
 		// Register direct adjacency relationships.
@@ -109,7 +111,7 @@ export class Graph {
 		const vals: defined[] = [];
 		const seen: number[] = [];
 
-		// Validate and copy parent references.
+		// Validate and copy parents.
 		for (const p of parents) {
 			this.check(p);
 
@@ -120,7 +122,7 @@ export class Graph {
 			seen.push(p.version);
 		}
 
-		// Calculate initial value.
+		// Calculate the initial value.
 		this.busy = true;
 
 		const [ok, value] = pcall(() => calculate(vals));
@@ -129,13 +131,7 @@ export class Graph {
 
 		if (!ok) error(value);
 
-		const n = this.createNode(
-			value as defined,
-			ps,
-			calculate,
-			sink,
-			seen,
-		);
+		const n = this.createNode(value as defined, ps, calculate, sink, seen);
 
 		// Initialize sink immediately.
 		if (sink) {
@@ -165,10 +161,7 @@ export class Graph {
 		this.transactionDepth--;
 
 		// Only the outermost transaction propagates.
-		if (
-			this.transactionDepth === 0 &&
-			this.pending.size() !== 0
-		) {
+		if (this.transactionDepth === 0 && this.pending.size() !== 0) {
 			this.pendingBatched = true;
 			this.flush();
 		}
@@ -193,7 +186,7 @@ export class Graph {
 			}
 		}
 
-		// Defer propagation inside transactions.
+		// Defer updates inside transactions.
 		if (this.transactionDepth !== 0) {
 			if (this.pending.size() !== 0) {
 				this.pendingBatched = true;
@@ -202,7 +195,7 @@ export class Graph {
 			return;
 		}
 
-		// Retry previously failed propagation, even if unchanged.
+		// Retry failed propagation even when the value is unchanged.
 		if (this.pending.size() === 0) return;
 
 		this.flush();
@@ -223,7 +216,7 @@ export class Graph {
 
 		this.busy = false;
 
-		// Retain pending updates after failure.
+		// Retain pending roots after failure.
 		if (!ok) error(err);
 
 		// Clear pending state only after successful propagation.
@@ -247,17 +240,13 @@ export class Graph {
 	private visit(n: Node): void {
 		if (n.childCount === 0) return;
 
-		// Direct adjacency traversal instead of Jecs queries.
 		for (const child of n.children) {
 			if (!child.alive) continue;
 
 			const parents = child.parents;
 			const calculate = child.calculate;
 
-			assert(
-				parents !== undefined && calculate !== undefined,
-				"invalid child",
-			);
+			assert(parents !== undefined && calculate !== undefined, "invalid child");
 
 			if (parents.size() === 1) {
 				// Optimized single-parent path.
@@ -312,69 +301,181 @@ export class Graph {
 				}
 			}
 
-			// Continue even when the child value did not change.
-			// This is necessary for recovery after failed sinks.
+			// Continue even when the current value didn't change.
+			// This supports recovery after failed sinks.
 			if (child.childCount !== 0) {
 				this.visit(child);
 			}
 		}
 	}
 
-	// Transactional propagation.
-	// Each affected computed node is evaluated at most once.
+	// Incremental transactional propagation.
+	// Only affected descendants are scheduled and evaluated.
 	private propagateBatched(): void {
-		// Creation order is topological:
-		// parents always exist before their computed children.
-		for (const child of this.nodes) {
-			if (!child.alive) continue;
+		const affected = this.affectedScratch;
+		const stack = this.stackScratch;
+		const ready = this.readyScratch;
 
-			const parents = child.parents;
-			const calculate = child.calculate;
+		table.clear(affected);
+		table.clear(stack);
+		table.clear(ready);
 
-			// Source nodes have no calculation function.
-			if (parents === undefined || calculate === undefined) {
-				continue;
-			}
-
-			let dirty = false;
-
-			for (let i = 0; i < parents.size(); i++) {
-				if (child.seen[i] !== parents[i].version) {
-					dirty = true;
-					break;
+		const [ok, err] = pcall(() => {
+			// Phase 1: Discover affected descendants.
+			// Each computed node is scheduled exactly once.
+			for (const root of this.pending) {
+				if (root.alive && root.childCount !== 0) {
+					stack.push(root);
 				}
 			}
 
-			if (!dirty) continue;
+			while (stack.size() !== 0) {
+				const current = stack.pop()!;
 
-			let value: defined;
+				for (const child of current.children) {
+					if (!child.alive || child.scheduled) continue;
 
-			if (parents.size() === 1) {
-				value = calculate([parents[0].value]);
-			} else {
-				const values: defined[] = [];
+					child.scheduled = true;
+					child.pendingParents = 0;
+
+					affected.push(child);
+
+					if (child.childCount !== 0) {
+						stack.push(child);
+					}
+				}
+			}
+
+			// Phase 2: Count affected parents.
+			// Nodes with no affected parents can be evaluated immediately.
+			for (const child of affected) {
+				const parents = child.parents;
+
+				assert(
+					parents !== undefined && child.calculate !== undefined,
+					"invalid child",
+				);
+
+				let count = 0;
 
 				for (const p of parents) {
-					values.push(p.value);
+					if (p.scheduled) {
+						count++;
+					}
 				}
 
-				value = calculate(values);
-			}
+				child.pendingParents = count;
 
-			// Record parent versions after successful calculation.
-			for (let i = 0; i < parents.size(); i++) {
-				child.seen[i] = parents[i].version;
-			}
-
-			if (child.value !== value) {
-				child.value = value;
-				child.version++;
-
-				if (child.sink) {
-					child.sink(value);
+				if (count === 0) {
+					ready.push(child);
 				}
 			}
+
+			// Phase 3: Topological evaluation.
+			// Kahn-style work queue avoids recursive traversal and sorting.
+			let head = 0;
+
+			while (head < ready.size()) {
+				const child = ready[head++]!;
+
+				const parents = child.parents;
+				const calculate = child.calculate;
+
+				assert(
+					parents !== undefined && calculate !== undefined,
+					"invalid child",
+				);
+
+				if (parents.size() === 1) {
+					// Optimized single-parent path.
+					const p = parents[0];
+
+					if (child.seen[0] !== p.version) {
+						const value = calculate([p.value]);
+
+						child.seen[0] = p.version;
+
+						if (child.value !== value) {
+							child.value = value;
+							child.version++;
+
+							if (child.sink) {
+								child.sink(value);
+							}
+						}
+					}
+				} else {
+					// Multi-parent path.
+					let dirty = false;
+
+					for (let i = 0; i < parents.size(); i++) {
+						if (child.seen[i] !== parents[i].version) {
+							dirty = true;
+							break;
+						}
+					}
+
+					if (dirty) {
+						const values: defined[] = [];
+
+						for (const p of parents) {
+							values.push(p.value);
+						}
+
+						const value = calculate(values);
+
+						// Record parent versions after successful calculation.
+						for (let i = 0; i < parents.size(); i++) {
+							child.seen[i] = parents[i].version;
+						}
+
+						if (child.value !== value) {
+							child.value = value;
+							child.version++;
+
+							if (child.sink) {
+								child.sink(value);
+							}
+						}
+					}
+				}
+
+				// Release downstream nodes after this node is processed.
+				// Even unchanged values must release their dependencies.
+				for (const descendant of child.children) {
+					if (!descendant.scheduled) continue;
+
+					descendant.pendingParents--;
+
+					assert(
+						descendant.pendingParents >= 0,
+						"invalid dependency scheduling",
+					);
+
+					if (descendant.pendingParents === 0) {
+						ready.push(descendant);
+					}
+				}
+			}
+
+			// Every affected node must have been processed.
+			assert(
+				head === affected.size(),
+				"dependency cycle or invalid scheduling",
+			);
+		});
+
+		// Always release scheduling state, even after errors.
+		for (const n of affected) {
+			n.scheduled = false;
+			n.pendingParents = 0;
 		}
+
+		table.clear(affected);
+		table.clear(stack);
+		table.clear(ready);
+
+		if (!ok) error(err);
 	}
 
 	public disposeNode(n: Node): void {
@@ -383,7 +484,7 @@ export class Graph {
 
 		assert(n.childCount === 0, "dispose children first");
 
-		// Remove this node from each parent's adjacency list.
+		// Remove this node from every parent's adjacency list.
 		for (const p of n.parents ?? []) {
 			const index = p.children.indexOf(n);
 
@@ -409,11 +510,10 @@ export class Graph {
 		}
 
 		n.alive = false;
+		n.children.clear();
 
-		// Remove its ECS component and entity.
 		this.ecs.delete(n.entity);
 
-		// Remove graph ownership.
 		const index = this.nodes.indexOf(n);
 
 		if (index !== -1) {
@@ -424,14 +524,15 @@ export class Graph {
 	public dispose(): void {
 		this.writable();
 
-		// Destroy nodes in reverse creation order.
+		// Delete children before parents.
 		for (let i = this.nodes.size() - 1; i >= 0; i--) {
 			const n = this.nodes[i];
 
 			n.alive = false;
 			n.queued = false;
+			n.scheduled = false;
+			n.pendingParents = 0;
 
-			// Release child references.
 			n.children.clear();
 			n.childCount = 0;
 
