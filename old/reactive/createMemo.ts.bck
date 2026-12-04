@@ -1,0 +1,34 @@
+// Internal
+import Graph from "./graph";
+
+// Reactive
+import { createCleanup } from "../scope";
+
+export default function createMemo<T>(
+    calculate: () => T,
+    options?: Hue.Memo.Options<T>,
+): Hue.Signal.Getter<T> {
+    const node = Graph.node("", "createMemo");
+    node.role = "derived";
+
+    let value = Graph.run(node, calculate);
+
+    node.execute = () => {
+        const result = Graph.run(node, calculate);
+        if (options?.equals) {
+            if (options.equals(value, result)) return;
+        } else if (value === result) return;
+
+        value = result;
+
+        Graph.notify(node);
+    };
+
+    createCleanup(() => Graph.dispose(node));
+
+    return () => {
+        Graph.track(node);
+
+        return value;
+    };
+}

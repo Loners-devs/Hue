@@ -2,9 +2,13 @@
 
 A fresh Roblox-TS UI package. Start in `src/index.ts`.
 
-Install dependencies with `bun install` and `bun install --cwd test`.
+From the Hue repo root, run `rokit install` and `bun install`. Then run `bun link` to register this checkout as `@rbxts/hue`, followed by `bun install --cwd place` to install the place dependencies.
 
-- `bun run test:place` builds `test/release.rbxlx`. Open it in Roblox Studio and press Play.
-- `bun run test:dev` starts Rojo and watches Hue and the test scripts. Connect Studio with the Rojo plugin.
+- `bun run compile` compiles Hue first, then the test scripts.
+- `bun run build` compiles both and writes `place/release.rbxlx`. Open it in Roblox Studio and press Play.
+- `bun run dev` starts Rojo and reruns the ordered compile whenever either source tree changes. Connect Studio with the Rojo plugin to sync the open place. Run `build` to regenerate the saved file.
+- `bun run ui` compiles Hue and the place, then opens the place's stories in roblox-ui-renderer.
+- `bun run test` runs the Bun tests in `tests/`.
+- `bun run bench` runs the starter benchmark entry point in `bench/`.
 
-The test place compiles Hue directly from this checkout. The client smoke test lives in `test/src/client/index.client.ts`.
+The test place imports `@rbxts/hue` just like a consumer. Its local dependency links to this checkout, so Rotor builds Hue first and the place picks up the freshly compiled package from `out/`. Rojo watches that output directory directly and mounts it under the place’s `@rbxts` folder so Studio receives package edits during development. The client smoke test lives in `place/src/client/index.client.ts`.

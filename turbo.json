@@ -8,7 +8,7 @@
 			"dependsOn": ["compile"],
 			"persistent": true,
 			"cache": false,
-			"outputs": ["test/out/package/**/*"]
+			"outputs": ["place/out/**/*"]
 		}
 	}
 }

@@ -1,0 +1,278 @@
+type NodeRole = "source" | "derived" | "reaction";
+type Phase = "commit" | "settled";
+
+class Node {
+    public sources = new Set<Node>();
+    public nextSources = new Set<Node>();
+
+    public observers = new Set<Node>();
+
+    public role: NodeRole = "source";
+
+    public disposed = false;
+
+    public commit?: () => void;
+    public execute?: () => void;
+
+    public onUnobserved?: () => void;
+
+    constructor(
+        public name?: string,
+        public category?: string,
+    ) {}
+}
+
+class ReactiveGraph {
+    private listener?: Node;
+
+    private pendingFlushCallbacks = new Array<() => void>();
+    private pendingReactions = new Set<Node>();
+    private pendingDerived = new Set<Node>();
+    private pendingCommits = new Set<Node>();
+    private pendingSettled = new Set<Node>();
+
+    private pendingByRole: Record<NodeRole, Set<Node>> = {
+        source: this.pendingCommits,
+        derived: this.pendingDerived,
+        reaction: this.pendingReactions,
+    };
+
+    private visiting = new Set<Node>();
+    private lost = new Set<Node>();
+
+    private reactivePending = false;
+    private scheduled = false;
+    public automatic = true;
+
+    private hasScheduledWork() {
+        return (
+            this.reactivePending || this.pendingSettled.size() > 0 || this.pendingFlushCallbacks.size() > 0
+        );
+    }
+
+    private schedule(): void {
+        if (!this.automatic) return;
+        if (this.scheduled) return;
+
+        if (!this.hasScheduledWork() && this.lost.size() === 0) return;
+
+        this.scheduled = true;
+        task.defer(() => this.flush());
+    }
+
+    private settleDerived(node: Node) {
+        const pending = this.pendingDerived;
+        const visiting = this.visiting;
+        if (!pending.has(node)) return;
+
+        if (node.disposed) {
+            pending.delete(node);
+            return;
+        }
+
+        let pendingDerived = false;
+        for (const source of node.sources) {
+            if (source.role === "derived" && pending.has(source)) {
+                if (!pendingDerived) {
+                    if (visiting.has(node)) error("Circular derived dependency");
+                    visiting.add(node);
+
+                    pendingDerived = true;
+                }
+
+                this.settleDerived(source);
+            }
+        }
+
+        if (pendingDerived) visiting.delete(node);
+        if (!pending.has(node) || node.disposed) return;
+
+        pending.delete(node);
+        node.execute?.();
+    }
+
+    private drainReactive() {
+        while (this.reactivePending) {
+            this.reactivePending = false;
+
+            for (const node of this.pendingCommits) {
+                this.pendingCommits.delete(node);
+                if (!node.disposed) node.commit?.();
+            }
+
+            for (const node of this.pendingDerived) this.settleDerived(node);
+
+            for (const node of this.pendingReactions) {
+                this.pendingReactions.delete(node);
+                if (!node.disposed) node.execute?.();
+            }
+        }
+    }
+
+    public flush(): void {
+        this.scheduled = false;
+
+        this.drainReactive();
+
+        let index = 0;
+        while (index < this.pendingFlushCallbacks.size()) {
+            const callback = this.pendingFlushCallbacks[index];
+            index++;
+
+            callback();
+            this.drainReactive();
+        }
+        this.pendingFlushCallbacks.clear();
+
+        while (!this.reactivePending && this.pendingSettled.size() > 0) {
+            for (const node of this.pendingSettled) {
+                this.pendingSettled.delete(node);
+
+                if (!node.disposed) {
+                    node.execute?.();
+
+                    this.drainReactive();
+                }
+            }
+        }
+
+        for (const node of this.lost) {
+            this.lost.delete(node);
+
+            if (!node.disposed && node.observers.size() === 0) {
+                node.onUnobserved?.();
+            }
+        }
+    }
+
+    public node(name?: string, category?: string) {
+        const node = new Node(name, category);
+
+        return node;
+    }
+
+    public track(source: Node) {
+        const listener = this.listener;
+        if (!listener) return;
+
+        listener.nextSources.add(source);
+        if (!listener.sources.has(source)) source.observers.add(listener);
+    }
+
+    public untrack<T>(getter: Hue.Signal.Getter<T>) {
+        const previous = this.listener;
+        if (this.listener) this.listener = undefined;
+
+        const [success, result] = pcall(getter);
+        this.listener = previous;
+
+        assert(
+            success,
+            `Getter error while trying to call inside untrack() | Category: ${previous?.category} Name: ${previous?.name}`,
+        );
+
+        return result;
+    }
+
+    public notify(source: Node) {
+        if (source.disposed) return;
+
+        const pendingByRole = this.pendingByRole;
+        for (const observer of source.observers) {
+            if (observer.disposed || !observer.execute) continue;
+
+            pendingByRole[observer.role].add(observer);
+
+            this.reactivePending = true;
+        }
+
+        if (!this.scheduled && this.automatic) this.schedule();
+    }
+
+    public run<T>(listener: Node, callback: Hue.Signal.Getter<T>) {
+        const previous = this.listener;
+
+        const sources = listener.sources;
+        const nextSources = listener.nextSources;
+
+        nextSources.clear();
+
+        this.listener = listener;
+        const [success, result] = pcall(callback);
+        this.listener = previous;
+
+        for (const source of sources) {
+            const observers = source.observers;
+            if (!nextSources.has(source)) {
+                observers.delete(listener);
+
+                if (!observers.size()) {
+                    this.lost.add(source);
+                    this.schedule();
+                }
+            }
+        }
+
+        listener.nextSources = sources;
+        listener.sources = nextSources;
+        listener.nextSources.clear();
+
+        if (success) {
+            return result;
+        } else error(result);
+    }
+
+    public pend(node: Node, phase?: Phase) {
+        if (node.disposed) return;
+
+        if (phase === "settled") {
+            this.pendingSettled.add(node);
+        } else if (node.role === "source" || phase === "commit") {
+            if (this.listener && this.listener.role !== "source")
+                throw `Tried to Stage Signal | name: ${node.name} category: ${node.category} when Derived/Effect | name: ${this.listener.name} category: ${this.listener.category} was Executing!`;
+
+            this.pendingCommits.add(node);
+            this.reactivePending = true;
+        } else {
+            this.pendingByRole[node.role].add(node);
+            this.reactivePending = true;
+        }
+
+        if (!this.scheduled && this.automatic) this.schedule();
+    }
+
+    public queueFlush(callback: () => void) {
+        this.pendingFlushCallbacks.push(callback);
+    }
+
+    public dispose(node: Node): void {
+        if (node.disposed) return;
+
+        this.pendingCommits.delete(node);
+        this.pendingDerived.delete(node);
+        this.pendingReactions.delete(node);
+        this.lost.delete(node);
+
+        node.disposed = true;
+        for (const source of node.sources) {
+            source.observers.delete(node);
+
+            if (!source.observers.size()) {
+                this.lost.add(source);
+                this.schedule();
+            }
+        }
+
+        node.sources.clear();
+        node.nextSources.clear();
+
+        for (const observer of node.observers) {
+            observer.sources.delete(node);
+        }
+
+        node.observers.clear();
+    }
+}
+
+const Graph = new ReactiveGraph();
+export default Graph;

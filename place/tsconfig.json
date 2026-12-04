@@ -20,16 +20,7 @@
 		"baseUrl": ".",
 		"outDir": "out/src",
 		"experimentalDecorators": true,
-		"typeRoots": ["node_modules/@rbxts", "node_modules/@flamework"],
-		"plugins": [
-			{
-				"transform": "rbxts-transform-env"
-			},
-			{
-				"transform": "rbxts-transformer-flamework",
-				"obfuscation": false
-			}
-		],
+		"typeRoots": ["node_modules/@rbxts"],
 		"paths": {
 			"@interface/*": ["src/client/interface/*"],
 			"@shared/*": ["src/shared/*"],

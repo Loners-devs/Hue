@@ -1,2 +1,4 @@
 [tools]
-rojo = "rojo-rbx/rojo@7.5.1"
+rojo = "rojo-rbx/rojo@7.7.0"
+rotor = "uproot/rotor@2.2.1"
+rur-native = "Loner1536/roblox-ui-renderer@0.15.2"

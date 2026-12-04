@@ -5,7 +5,8 @@
 		"**/jest.config.luau/**",
 		"**/tsconfig.json/**",
 		"**/.gitkeep/**",
-		"**/tests/**"
+		"**/tests/**",
+		"node_modules/@rbxts/hue"
 	],
 	"tree": {
 		"$className": "DataModel",
@@ -20,7 +21,6 @@
 		},
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
-			"Hue": { "$path": "../out" },
 			"TSShared": {
 				"$path": "out/src/shared"
 			},
@@ -29,13 +29,8 @@
 				"node_modules": {
 					"$className": "Folder",
 					"@rbxts": {
-						"$path": "node_modules/@rbxts"
-					},
-					"@rbxts-js": {
-						"$path": "node_modules/@rbxts-js"
-					},
-					"@flamework": {
-						"$path": "node_modules/@flamework"
+						"$path": "node_modules/@rbxts",
+						"Hue": { "$path": "../out" }
 					}
 				}
 			}
