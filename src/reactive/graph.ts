@@ -1,123 +1,128 @@
 class Node {
-    constructor(
-        public category?: string,
-        public name?: string,
-    ) {}
+	constructor(
+		public category?: string,
+		public name?: string,
+	) {}
 
-    public parents = new Map<Node, number>();
-    public children = new Set<Node>();
+	public parents = new Map<Node, number>();
+	public children = new Set<Node>();
 
-    public callback?: () => void;
+	public callback?: () => void;
 
-    public disposed = false;
-    public queued = false;
-    public stale = false;
+	public disposed = false;
+	public queued = false;
+	public stale = false;
 
-    public version = 0;
+	public version = 0;
 }
 
 class ReactiveGraph {
-    public activeNode?: Node;
+	public activeNode?: Node;
 
-    public readonly queued: Array<Node | (() => void)> = [];
+	public readonly queued: Array<Node | (() => void)> = [];
 
-    public revision = 0;
+	public revision = 0;
 
-    public readonly flush = <T>(callback?: () => T): T | void => {
-        const result = callback?.();
-        const queued = this.queued;
+	private pushQueued(nodeOrCallback: Node | (() => void)) {
+		const queued = this.queued;
+		if (queued[0] === undefined) {
+			queued[0] = nodeOrCallback;
+			return;
+		}
 
-        let node = queued[0];
-        if (node === undefined) return result;
+		this.queued.push(nodeOrCallback);
+	}
 
-        let index = 0;
-        if (typeIs(node, "function")) {
-            node();
+	public readonly flush = <T>(callback?: () => T): T | void => {
+		const result = callback?.();
+		const queued = this.queued;
 
-            index = 1;
-            node = queued[1];
-            if (node === undefined) {
-                queued.pop();
-                return result;
-            }
-        }
+		let node = queued[0];
+		if (node === undefined) return result;
 
-        while (node !== undefined) {
-            if (typeIs(node, "function")) node();
-            else {
-                node.queued = false;
+		let index = 0;
+		if (typeIs(node, "function")) {
+			node();
 
-                if (!node.disposed) node.callback?.();
-            }
+			index = 1;
+			node = queued[1];
+			if (node === undefined) {
+				queued.pop();
+				return result;
+			}
+		}
 
-            index++;
-            node = queued[index];
-        }
+		while (node !== undefined) {
+			if (typeIs(node, "function")) node();
+			else {
+				node.queued = false;
 
-        queued.clear();
-        return result;
-    };
+				if (!node.disposed) node.callback?.();
+			}
 
-    public createNode(category?: string, name?: string) {
-        return new Node(category, name);
-    }
+			index++;
+			node = queued[index];
+		}
 
-    public track(node: Node) {
-        const activeNode = this.activeNode;
-        if (!activeNode) return;
+		queued.clear();
+		return result;
+	};
 
-        const version = node.version;
+	public createNode(category?: string, name?: string) {
+		return new Node(category, name);
+	}
 
-        if (!node.children.has(activeNode)) node.children.add(activeNode);
-        if (activeNode.parents.get(node) !== version) activeNode.parents.set(node, version);
-    }
+	public track(node: Node) {
+		const activeNode = this.activeNode;
+		if (!activeNode) return;
 
-    public run<T>(node: Node, callback: () => T) {
-        const previousNode = this.activeNode;
+		const version = node.version;
 
-        this.activeNode = node;
-        const [success, result] = pcall(callback);
-        this.activeNode = previousNode;
+		if (!node.children.has(activeNode)) node.children.add(activeNode);
+		if (activeNode.parents.get(node) !== version)
+			activeNode.parents.set(node, version);
+	}
 
-        if (success) return result;
-        else error(result);
-    }
+	public run<T>(node: Node, callback: () => T) {
+		const previousNode = this.activeNode;
 
-    public notify(node: Node) {
-        const queue = this.queued;
-        for (const child of node.children) {
-            if (child.disposed || child.queued) continue;
+		this.activeNode = node;
+		const [success, result] = pcall(callback);
+		this.activeNode = previousNode;
 
-            queue.push(child);
-            child.queued = true;
-        }
-    }
+		if (success) return result;
+		else error(result);
+	}
 
-    public queue(nodeOrCallback: Node | (() => void)) {
-        if (typeIs(nodeOrCallback, "function")) {
-            const queued = this.queued;
-            if (queued[0] === undefined) {
-                queued[0] = nodeOrCallback;
-                return;
-            }
+	public notify(node: Node) {
+		const queue = this.queued;
+		for (const child of node.children) {
+			if (child.disposed || child.queued) continue;
 
-            this.queued.push(nodeOrCallback);
-        } else {
-            if (nodeOrCallback.queued || nodeOrCallback.disposed) return;
-            this.queued.push(nodeOrCallback);
-            nodeOrCallback.queued = true;
-        }
-    }
+			queue.push(child);
+			child.queued = true;
+		}
+	}
 
-    public dispose(node: Node) {
-        if (node.disposed) return;
-        node.disposed = true;
+	public queue(nodeOrCallback: Node | (() => void)) {
+		if (typeIs(nodeOrCallback, "function")) {
+            this.pushQueued(nodeOrCallback)
+		} else {
+			if (nodeOrCallback.queued || nodeOrCallback.disposed) return;
+			this.pushQueued(nodeOrCallback)
+			nodeOrCallback.queued = true;
+		}
+	}
 
-        for (const [parent] of node.parents) {
-            parent.children.delete(node);
-        }
-        node.parents.clear();
-    }
+	public dispose(node: Node) {
+		if (node.disposed) return;
+		node.disposed = true;
+
+		for (const [parent] of node.parents) {
+			parent.children.delete(node);
+		}
+		node.parents.clear();
+	}
 }
 
 const Graph = new ReactiveGraph();
