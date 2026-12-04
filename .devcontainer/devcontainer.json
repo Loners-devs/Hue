@@ -1,0 +1,14 @@
+{
+	"name": "Hue",
+	"build": { "dockerfile": "../Dockerfile", "context": ".." },
+	"remoteUser": "node",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"biomejs.biome",
+				"oven.bun-vscode",
+				"roblox-ts.vscode-roblox-ts"
+			]
+		}
+	}
+}
