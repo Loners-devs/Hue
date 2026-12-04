@@ -52,16 +52,30 @@ class CreateMemoTests {
         const dispose = root(() => {
             const discountPrice = createMemo(() => price() * discount())
 
-            createEffect(price, () => {
-                setDiscount(discount() * 0.10)
+            // The effect also runs on creation; derive the multiplier from price
+            // rather than repeatedly multiplying the previous discount.
+            createEffect(price, (currentPrice) => {
+                setDiscount(currentPrice >= 100 ? 0.085 : 0.85)
             })
-
-            Assert.equal(discountPrice(), 8.5)
-
-            setPrice(100)
             Graph.flush();
 
-            Assert.equal(discountPrice(), 8.5)
+            Assert.approximately(discountPrice(), 8.5)
+
+            // Changing only the discount must invalidate the memo.
+            setDiscount(0.5)
+            Graph.flush();
+            Assert.approximately(discountPrice(), 5)
+
+            // Changing price also runs the effect, changing both parents.
+            setPrice(100)
+            Graph.flush();
+            Assert.approximately(discount(), 0.085)
+            Assert.approximately(discountPrice(), 8.5)
+
+            setPrice(20)
+            Graph.flush();
+            Assert.approximately(discount(), 0.85)
+            Assert.approximately(discountPrice(), 17)
         });
         dispose();
     }
