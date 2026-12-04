@@ -1,19 +1,34 @@
 // Internal
 import Graph from "../graph";
 
-export default function createSignal<T>(initialValue: T): Hue.Signal<T> {
+export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal<T> {
     const node = Graph.node<T>("createSignal");
 
+    const isDerived = typeIs(initialValue, "function");
     let pending = false;
 
-    let pendingValue = initialValue;
-    let value = initialValue;
+    let solved: T;
+    if (isDerived) {
+        solved = Graph.run(node, initialValue);
+
+        Graph.onCleanup(() => Graph.dispose(node));
+    } else solved = initialValue;
+
+    let pendingValue = solved;
+    let value = solved;
 
     function flush() {
-        if (node.disposed || !pending) return;
+        if (node.disposed) return;
 
-        value = pendingValue;
-        pending = false;
+        if (isDerived && !pending) {
+            const result = Graph.run(node, initialValue);
+            if (result === value) return;
+
+            value = result;
+        } else if (pending) {
+            value = pendingValue;
+            pending = false;
+        }
 
         Graph.notify(node);
     }
@@ -28,7 +43,8 @@ export default function createSignal<T>(initialValue: T): Hue.Signal<T> {
         let result: T;
 
         if (typeIs(newValue, "function")) {
-            result = newValue(value);
+            const previous = pending ? pendingValue : value;
+            result = newValue(previous);
         } else result = newValue;
 
         pendingValue = result;

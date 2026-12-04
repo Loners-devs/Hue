@@ -1,19 +1,41 @@
 // Packages
-import { Assert, Test } from "@rbxts/lunit";
+import { Assert, DisplayName, Test } from "@rbxts/lunit";
 
 // Internal
-import createSignal from "./nodes/createSignal";
-import Graph from "./graph";
+import Hue, { createSignal } from "./";
 
 class createSignalTests {
     @Test
-    public stagesWritesUntilFlush() {
+    public pendChangesUntilFlush() {
         const [value, setValue] = createSignal(0);
 
         setValue(1);
         Assert.equal(value(), 0);
-        Graph.flush();
+        Hue.flush();
         Assert.equal(value(), 1);
+    }
+    @Test
+    public deriveSignal() {
+        const [price, setPrice] = createSignal(100);
+
+        Hue.root(() => {
+            const [discountPrice, setDiscountPrice] = createSignal(() => {
+                const value = price();
+                return value * (value >= 100 ? 0.5 : 0.75);
+            });
+
+            Assert.equal(discountPrice(), 50);
+
+            setPrice(50);
+            Hue.flush();
+
+            Assert.equal(discountPrice(), 37.5);
+
+            setDiscountPrice(100);
+            Hue.flush();
+
+            Assert.equal(discountPrice(), 100);
+        });
     }
 }
 

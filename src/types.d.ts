@@ -1,6 +1,9 @@
 declare namespace Hue {
     type Signal<T> = LuaTuple<[Hue.Signal.Getter<T>, Hue.Signal.Setter<T>]>;
     namespace Signal {
+        type Options<T> = {
+            name?: string;
+        };
         type Setter<T> = (newValue: T | ((previous: T) => T)) => void;
         type Getter<T> = () => T;
     }
