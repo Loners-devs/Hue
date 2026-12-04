@@ -20,6 +20,7 @@ export interface Node {
 
 	// Pending update tracking.
 	queued: boolean;
+	sinkPending: boolean;
 
 	// Transactional scheduling state.
 	scheduled: boolean;
@@ -76,6 +77,7 @@ export class Graph {
 			seen: seen ?? [],
 
 			queued: false,
+			sinkPending: false,
 			scheduled: false,
 			pendingParents: 0,
 		};
@@ -230,14 +232,15 @@ export class Graph {
 
 	// Immediate depth-first propagation.
 	private propagateImmediate(): void {
+		const visited = new Map<Node, number>();
 		for (const n of this.pending) {
 			if (n.alive) {
-				this.visit(n);
+				this.visit(n, visited);
 			}
 		}
 	}
 
-	private visit(n: Node): void {
+	private visit(n: Node, visited: Map<Node, number>): void {
 		if (n.childCount === 0) return;
 
 		for (const child of n.children) {
@@ -247,6 +250,7 @@ export class Graph {
 			const calculate = child.calculate;
 
 			assert(parents !== undefined && calculate !== undefined, "invalid child");
+
 
 			if (parents.size() === 1) {
 				// Optimized single-parent path.
@@ -262,7 +266,9 @@ export class Graph {
 						child.version++;
 
 						if (child.sink) {
+							child.sinkPending = true;
 							child.sink(value);
+							child.sinkPending = false;
 						}
 					}
 				}
@@ -295,17 +301,31 @@ export class Graph {
 						child.version++;
 
 						if (child.sink) {
+							child.sinkPending = true;
 							child.sink(value);
+							child.sinkPending = false;
 						}
 					}
 				}
 			}
 
-			// Continue even when the current value didn't change.
-			// This supports recovery after failed sinks.
-			if (child.childCount !== 0) {
-				this.visit(child);
+			// Recalculate first: a changed value supersedes a failed sink value.
+			// If the value did not change, retry the pending sink before descendants.
+			this.retrySink(child);
+
+			// Visit unchanged nodes once per flush for failure recovery, but avoid
+			// revisiting shared subgraphs until this node changes again.
+			if (child.childCount !== 0 && visited.get(child) !== child.version) {
+				visited.set(child, child.version);
+				this.visit(child, visited);
 			}
+		}
+	}
+
+	private retrySink(node: Node): void {
+		if (node.sinkPending && node.sink) {
+			node.sink(node.value);
+			node.sinkPending = false;
 		}
 	}
 
@@ -386,6 +406,7 @@ export class Graph {
 					"invalid child",
 				);
 
+
 				if (parents.size() === 1) {
 					// Optimized single-parent path.
 					const p = parents[0];
@@ -400,7 +421,9 @@ export class Graph {
 							child.version++;
 
 							if (child.sink) {
+								child.sinkPending = true;
 								child.sink(value);
+								child.sinkPending = false;
 							}
 						}
 					}
@@ -434,11 +457,16 @@ export class Graph {
 							child.version++;
 
 							if (child.sink) {
+								child.sinkPending = true;
 								child.sink(value);
+								child.sinkPending = false;
 							}
 						}
 					}
 				}
+
+				// Retry only after recalculation, so obsolete values are superseded.
+				this.retrySink(child);
 
 				// Release downstream nodes after this node is processed.
 				// Even unchanged values must release their dependencies.

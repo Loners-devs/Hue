@@ -1,5 +1,5 @@
 // Internal
-import { createChildScope, getOwner, runWithOwner } from "./scope";
+import { createChildScope, disposeScope, getOwner, runWithOwner } from "./scope";
 
 const defaults = new Map<Hue.Context.Object<any>, Hue.Context.Value>();
 
@@ -21,19 +21,28 @@ export function useContext<T>(context: Hue.Context.Object<T>): T {
 
 export function createContext<T>(defaultValue: T): Hue.Context.Object<T> {
     function context({ value, children }: Hue.Context.Props<T>) {
+        assert(getOwner() !== undefined, "context provider needs an active root");
         const instances = new Array<Hue.Instance.Allowed>();
 
         if (children) {
             const childScope = createChildScope();
-            if (!childScope) return;
+            assert(childScope !== undefined, "context provider needs an active root");
 
             childScope.contextValues?.set(context, { value });
 
-            runWithOwner(childScope, () => {
-                for (const buildChild of children) {
-                    instances.push(buildChild());
-                }
-            });
+            const [ok, message] = pcall(() => runWithOwner(childScope, () => {
+                const append = (child: Hue.Context.Child): void => {
+                    if (typeIs(child, "function")) append(child());
+                    else if (typeIs(child, "Instance")) instances.push(child);
+                    else if (child === undefined) return;
+                    else for (const entry of child) append(entry);
+                };
+                append(children);
+            }));
+            if (!ok) {
+                disposeScope(childScope);
+                error(message);
+            }
         }
 
         return instances;

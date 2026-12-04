@@ -38,10 +38,11 @@ declare namespace Hue {
     }
 
     namespace Context {
-        type Props<T> = { value: T; children?: Array<Signal.Getter<Hue.Instance.Allowed>> };
+        type Child = Hue.Instance.Allowed | undefined | (() => Child) | readonly Child[];
+        type Props<T> = { value: T; children?: Child };
         type Value = { value: any };
 
-        type Object<T> = (props: Props<T>) => Hue.Instance.Allowed[] | undefined;
+        type Object<T> = (props: Props<T>) => Hue.Instance.Allowed[];
     }
 
     namespace Instance {

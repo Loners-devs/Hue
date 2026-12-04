@@ -1,6 +1,6 @@
 // Reactive
 import { isBinding, observeBinding } from "./binding";
-import { createCleanup } from "../scope";
+import { createChildScope, createCleanup, disposeScope, getOwner, runWithOwner } from "../scope";
 
 let classNames: Map<string, string> | undefined;
 function getClassNames() {
@@ -31,28 +31,42 @@ export default function create<T extends Hue.Instance.Tag>(tag: T) {
     return (properties: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[T]>) => {
         const instance = new Instance(name as Hue.Instance.ClassByTag[T]);
 
-        const members = instance as unknown as Record<string, unknown>; // Hate this but don't know whatelse to do
-        for (const [key, value] of pairs(properties)) {
-            if (typeIs(key, "number") || key === "children") {
-                attachChildren(instance, value as Hue.Instance.Child);
-                continue;
-            }
-            if (!typeIs(key, "string")) continue;
+        const scope = createChildScope();
+        if (scope !== undefined) scope.cleanups.push(() => instance.Destroy());
+        const setup = () => {
+            const members = instance as unknown as Record<string, unknown>; // Hate this but don't know whatelse to do
+            for (const [key, value] of pairs(properties)) {
+                if (typeIs(key, "number") || key === "children") {
+                    attachChildren(instance, value as Hue.Instance.Child);
+                    continue;
+                }
+                if (!typeIs(key, "string")) continue;
 
-            if (isBinding(value)) {
-                observeBinding(value, (result) => { members[key] = result; });
-                continue;
-            }
-            const member = members[key];
-            if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
-                const connection = member.Connect(value);
-                createCleanup(() => connection.Disconnect());
-                continue;
+                if (isBinding(value)) {
+                    observeBinding(value, (result) => { members[key] = result; });
+                    continue;
+                }
+                const member = members[key];
+                if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
+                    assert(getOwner() !== undefined, "Event handlers require an active root");
+                    const connection = member.Connect(value);
+                    createCleanup(() => connection.Disconnect());
+                    continue;
+                }
+
+                members[key] = value;
             }
 
-            members[key] = value;
+        };
+        const [ok, message] = pcall(() => {
+            if (scope !== undefined) runWithOwner(scope, setup);
+            else setup();
+        });
+        if (!ok) {
+            if (scope !== undefined) disposeScope(scope);
+            else instance.Destroy();
+            error(message);
         }
-
         return instance;
     };
 }

@@ -1,13 +1,19 @@
 let currentScope: Hue.Scope.Object | undefined;
 let count = 0;
 
-function dispose(scope: Hue.Scope.Object) {
+export function disposeScope(scope: Hue.Scope.Object) {
     if (scope.disposed) return;
     scope.disposed = true;
+    const parent = scope.parent;
+    if (parent !== undefined) {
+        const index = parent.children.indexOf(scope);
+        if (index !== -1) parent.children.remove(index);
+        scope.parent = undefined;
+    }
 
     while (scope.children.size() > 0) {
         const child = scope.children.pop()!;
-        dispose(child);
+        disposeScope(child);
     }
 
     while (scope.cleanups.size() > 0) {
@@ -78,9 +84,9 @@ export default function root(setup: () => void): Hue.Scope.Cleanup {
     currentScope = previous;
 
     if (!ok) {
-        dispose(scope);
+        disposeScope(scope);
         error(message);
     }
 
-    return () => dispose(scope);
+    return () => disposeScope(scope);
 }
