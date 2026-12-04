@@ -95,12 +95,10 @@ class ReactiveGraph {
 	}
 
 	public notify(node: Node) {
-		const queue = this.queued;
 		for (const child of node.children) {
 			if (child.disposed || child.queued) continue;
 
-			queue.push(child);
-			child.queued = true;
+            this.queue(child)
 		}
 	}
 
