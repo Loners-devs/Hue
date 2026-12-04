@@ -4,18 +4,6 @@ import Graph from "../graph";
 // Nodes
 import createEffect from "../nodes/useEffect";
 
-const cachedClassNames = new Map<string, string>();
-function buildClassNames() {
-    if (cachedClassNames.size() > 0) {
-        for (const entry of game.GetService("ReflectionService").GetClasses()) {
-            const name = (entry as { Name: string }).Name;
-            cachedClassNames.set(name.lower(), name);
-        }
-    }
-
-    return cachedClassNames;
-}
-
 function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
     if (child === undefined) return;
 
@@ -27,11 +15,11 @@ function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
 }
 
 export default function create<T extends Hue.Instance.Tag>(tag: T) {
-    const name = buildClassNames().get(tag);
-    assert(name !== undefined, `Unknown Hue instance tag: ${tag}`);
+    const value = tag as string;
+    const name = `${value.sub(1, 1).upper()}${value.sub(2)}` as Hue.Instance.ClassByTag[T];
 
     return (properties: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[T]>) => {
-        const instance = new Instance(name as Hue.Instance.ClassByTag[T]);
+        const instance = new Instance(name);
 
         const members = instance as unknown as Record<string, unknown>; // Hate this but don't know whatelse to do
         for (const [key, value] of pairs(properties)) {

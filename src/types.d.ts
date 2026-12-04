@@ -25,7 +25,7 @@ declare namespace Hue {
         type Child = Allowed | readonly Child[] | undefined;
 
         type ClassByTag = {
-            [K in Name as Lowercase<K>]: K;
+            [K in Name as Uncapitalize<K>]: K;
         };
 
         type Tag = keyof ClassByTag;

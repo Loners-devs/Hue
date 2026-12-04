@@ -163,7 +163,9 @@ class NodeGraph {
 
             while (target.children.size() > 0) {
                 const child = target.children[index];
-                if (child) break;
+                if (!child) break;
+
+                target.children.remove(0);
                 this.dispose(child);
                 index++;
             }
@@ -174,6 +176,7 @@ class NodeGraph {
                 const cleanup = target.cleanups[index];
                 const [ok, message] = pcall(cleanup);
 
+                target.cleanups.remove(0);
                 if (!ok) warn(message);
                 index++;
             }
