@@ -4,7 +4,7 @@
 	"description": "A reactive UI package for Roblox.",
 	"main": "out/init.luau",
 	"types": "index.d.ts",
-	"packageManager": "bun@1.3.4",
+	"packageManager": "bun@1.4.5",
 	"scripts": {
 		"build": "bun run compile && if [ -f place/default.project.json ]; then rojo build place/default.project.json -o place/release.rbxlx; else echo \"Skipping place build (place/default.project.json not present)\"; fi",
 		"compile": "rm -rf out && rotor build --type package && if [ -d place ]; then bun run --cwd place compile; else echo \"Skipping place compile (place/ not present)\"; fi",

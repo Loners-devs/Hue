@@ -1,0 +1,15 @@
+.git
+node_modules
+out
+dist
+build
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+.DS_Store

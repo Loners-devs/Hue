@@ -39,6 +39,7 @@ bun-debug.log*# Ignore local npm token
 *.rbxmx
 *.build
 *.lock
+!bun.lock
 
 # Rojo project temp
 rojo.json.backup

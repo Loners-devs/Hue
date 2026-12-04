@@ -1,6 +1,9 @@
 {
 	"name": "Hue",
-	"build": { "dockerfile": "../Dockerfile", "context": ".." },
+	"build": {
+		"dockerfile": "../Dockerfile",
+		"context": ".."
+	},
 	"remoteUser": "node",
 	"customizations": {
 		"vscode": {
@@ -10,5 +13,6 @@
 				"roblox-ts.vscode-roblox-ts"
 			]
 		}
-	}
+	},
+	"postCreateCommand": "bun install --frozen-lockfile"
 }

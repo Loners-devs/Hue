@@ -57,7 +57,11 @@ try {
     strict: true, jsx: 'react', jsxFactory: 'factory', typeRoots: ['./node_modules/@rbxts'],
     types: ['types', 'compiler-types'], skipLibCheck: true,
   }, include: ['consumer.tsx'] }));
-  writeFileSync(join(consumer, 'consumer.tsx'), `import { create } from '@rbxts/hue';
+  writeFileSync(join(consumer, 'consumer.tsx'), `import { create, createSignal, createMemo, createEffect, batch, untrack } from '@rbxts/hue';
+const [count, setCount] = createSignal(0);
+const double = createMemo(() => count() * 2);
+createEffect(() => { double(); });
+batch(() => setCount(untrack(count) + 1));
 declare const factory: any;
 const tag: Hue.Instance.Tag = 'frame';
 const element: JSX.Element = <frame BackgroundTransparency={0.5} />;

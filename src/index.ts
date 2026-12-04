@@ -1,3 +1,4 @@
+export { createSignal, createMemo, createEffect, batch, untrack } from "./reactive/signal";
 export { Graph } from "./reactive/graph";
 export type { Node } from "./reactive/graph";
 export { bind } from "./renderer/binding";
@@ -15,6 +16,7 @@ import root, { createCleanup, getOwner, runWithOwner } from "./scope";
 import { createContext, useContext } from "./context";
 import { Graph } from "./reactive/graph";
 import { bind } from "./renderer/binding";
-const runtime = { create, mount, story, root, createCleanup, getOwner, runWithOwner, createContext, useContext, Graph, bind, jsx, Fragment };
+import { createSignal, createMemo, createEffect, batch, untrack } from "./reactive/signal";
+const runtime = { create, mount, story, root, createCleanup, getOwner, runWithOwner, createContext, useContext, Graph, bind, createSignal, createMemo, createEffect, batch, untrack, jsx, Fragment };
 const Hue: Omit<typeof runtime, "jsx" | "Fragment"> = runtime;
 export default Hue;
