@@ -1,6 +1,7 @@
 import { Assert, Test } from "@rbxts/lunit";
 import createMemo from "../reactive/createMemo";
 import createSignal from "../reactive/createSignal";
+import createEffect from "../reactive/createEffect";
 import Graph from "../reactive/graph";
 import root from "../scope";
 
@@ -41,6 +42,28 @@ class CreateMemoTests {
         Assert.equal(notifications, 1);
         dispose();
         Graph.dispose(observer);
+    }
+
+    @Test
+    public twoParentNodesAffectChildAccurately() {
+        const [price, setPrice] = createSignal(10)
+        const [discount, setDiscount] = createSignal(0.85)
+
+        const dispose = root(() => {
+            const discountPrice = createMemo(() => price() * discount())
+
+            createEffect(price, () => {
+                setDiscount(discount() * 0.10)
+            })
+
+            Assert.equal(discountPrice(), 8.5)
+
+            setPrice(100)
+            Graph.flush();
+
+            Assert.equal(discountPrice(), 8.5)
+        });
+        dispose();
     }
 }
 export = CreateMemoTests;

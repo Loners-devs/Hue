@@ -14,8 +14,6 @@ import createEffect from "./reactive/createEffect";
 // import createSpring from "./reactive/createSpring";
 // import createMemo from "./reactive/createMemo";
 // import onSettled from "./reactive/onSettled";
-import flush from "./reactive/flush";
-
 // const untrack = <T>(getter: Hue.Signal.Getter<T>) => Graph.untrack(getter);
 
 export { create, mount, story };
@@ -31,15 +29,10 @@ export {
     // onSettled,
 };
 
-export { flush };
-
 const runtime = {
     create,
     mount,
     story,
-
-    // untrack,
-    flush,
 
     root,
     getOwner,

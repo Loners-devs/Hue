@@ -1,6 +1,0 @@
-// Internal
-import Graph from "./graph";
-
-export default function onFlush(callback: () => void) {
-    Graph.queueFlush(callback);
-}
