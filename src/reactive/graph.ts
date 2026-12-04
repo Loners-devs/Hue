@@ -29,7 +29,6 @@ export interface Node {
 
 export class Graph {
 	private readonly ecs = world();
-	private readonly state = this.ecs.component<Node>();
 
 	private readonly nodes: Node[] = [];
 	private readonly pending: Node[] = [];
@@ -83,7 +82,6 @@ export class Graph {
 		};
 
 		this.nodes.push(n);
-		this.ecs.set(n.entity, this.state, n);
 
 		// Register direct adjacency relationships.
 		if (parents) {
@@ -232,6 +230,31 @@ export class Graph {
 
 	// Immediate depth-first propagation.
 	private propagateImmediate(): void {
+		if (this.pending.size() === 1) {
+			const root = this.pending[0];
+			if (root.alive && root.childCount === 1) {
+				const child = root.children[0];
+				const parents = child.parents;
+				const calculate = child.calculate;
+				if (child.alive && child.childCount === 0 && parents !== undefined && parents.size() === 1 && calculate !== undefined) {
+					if (child.seen[0] !== root.version) {
+						const value = calculate([root.value]);
+						child.seen[0] = root.version;
+						if (child.value !== value) {
+							child.value = value;
+							child.version++;
+							if (child.sink) {
+								child.sinkPending = true;
+								child.sink(value);
+								child.sinkPending = false;
+							}
+						}
+					}
+					this.retrySink(child);
+					return;
+				}
+			}
+		}
 		const visited = new Map<Node, number>();
 		for (const n of this.pending) {
 			if (n.alive) {

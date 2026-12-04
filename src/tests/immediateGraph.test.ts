@@ -205,6 +205,43 @@ class ImmediateGraphTests {
 	}
 
 	@Test
+	public entitiesRemainDistinctForLiveNodesAfterDisposal() {
+		const graph = new Graph();
+		const source = graph.source(1);
+		const first = graph.computed([source], (v) => v[0]);
+		const survivor = graph.computed([source], (v) => v[0]);
+		const sourceEntity = source.entity;
+		const survivorEntity = survivor.entity;
+		Assert.equal(source.entity === first.entity, false);
+		Assert.equal(first.entity === survivor.entity, false);
+		graph.disposeNode(first);
+		const replacement = graph.computed([source], (v) => v[0]);
+		Assert.equal(replacement.entity === source.entity, false);
+		Assert.equal(replacement.entity === survivor.entity, false);
+		graph.set(source, 2);
+		Assert.equal(source.entity, sourceEntity);
+		Assert.equal(survivor.entity, survivorEntity);
+		Assert.equal(survivor.value, 2);
+		Assert.equal(replacement.value, 2);
+		graph.dispose();
+	}
+
+	@Test
+	public sharedTraversalIsFreshAcrossImmediateFlushes() {
+		const graph = new Graph();
+		const source = graph.source(0);
+		const left = graph.computed([source], (v) => v[0]);
+		const right = graph.computed([source], (v) => v[0]);
+		const joined = graph.computed([left, right], (v) => (v[0] as number) + (v[1] as number));
+		const values: number[] = [];
+		graph.computed([joined], (v) => v[0], (v) => values.push(v as number));
+		graph.set(source, 1);
+		graph.set(source, 2);
+		Assert.equal(values.join(","), "0,1,2,3,4");
+		graph.dispose();
+	}
+
+	@Test
 	public parentArrayIsCopied() {
 		const graph = new Graph();
 		const a = graph.source(1);

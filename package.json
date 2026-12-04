@@ -28,6 +28,10 @@
 	"files": [
 		"out",
 		"index.d.ts",
+		"!out/**/test/**",
+		"!out/**/tests/**",
+		"!out/**/*.test.*",
+		"!out/**/*.spec.*",
 		"!**/*.tsbuildinfo",
 		"!**/*.spec.lua",
 		"!**/*.spec.d.ts"

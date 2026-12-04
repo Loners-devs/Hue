@@ -1,0 +1,27 @@
+{
+  "name": "HueVideImmediateBenchmark",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Benchmark": {
+        "$path": "runner.luau"
+      },
+      "Graph": {
+        "$path": "compiled/reactive/graph.luau"
+      },
+      "Vide": {
+        "$path": "vide"
+      },
+      "Jecs": {
+        "$path": "../../node_modules/@rbxts/jecs/src/jecs.luau"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "RunBenchmark": {
+        "$path": "server.server.luau"
+      }
+    }
+  }
+}

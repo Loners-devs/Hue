@@ -1,6 +1,6 @@
 import { mkdtempSync, cpSync, symlinkSync, mkdirSync, writeFileSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
@@ -16,7 +16,28 @@ try {
   for (const entry of ['src', 'package.json', 'index.d.ts', 'tsconfig.json', 'rokit.toml']) cpSync(join(root, entry), join(pkg, entry), { recursive: true });
   symlinkSync(join(root, 'node_modules'), join(pkg, 'node_modules'), 'dir');
   execFileSync('rotor', ['build', '--type', 'package'], { cwd: pkg, stdio: 'inherit' });
-  execFileSync('npm', ['pack', '--ignore-scripts', '--pack-destination', temp], { cwd: pkg, stdio: 'pipe' });
+  const pack = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', temp], { cwd: pkg, encoding: 'utf8' }));
+  assert.equal(pack.length, 1, 'npm pack must produce exactly one package');
+  const packedFiles = new Set(pack[0].files.map(file => file.path));
+  const testArtifacts = [...packedFiles].filter(path => /(^|\/)tests?(\/|$)/i.test(path) || /\.(?:test|spec)\.[^/]+$/i.test(path));
+  assert.deepEqual(testArtifacts, [], `test artifacts in package: ${testArtifacts.join(', ')}`);
+  const sourceManifest = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
+  for (const entry of [sourceManifest.main, sourceManifest.types]) {
+    assert.ok(packedFiles.has(entry.replace(/^\.\//, '')), `missing public entry point: ${entry}`);
+  }
+  // Every non-test build artifact is public, including declarations and modules
+  // referenced indirectly by entry points. Check the whole tree, not a snapshot.
+  function checkBuildFiles(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      const name = relative(pkg, path).split(sep).join('/');
+      if (/(^|\/)tests?(\/|$)/i.test(name) || /\.(?:test|spec)\.[^/]+$/i.test(name)) continue;
+      if (entry.isDirectory()) checkBuildFiles(path);
+      else if (entry.isFile() && !name.endsWith('.tsbuildinfo')) assert.ok(packedFiles.has(name), `missing build artifact: ${name}`);
+    }
+  }
+  checkBuildFiles(join(pkg, 'out'));
+  console.log(`Package contents verified: ${packedFiles.size} files; no test artifacts`);
   const archive = readdirSync(temp).find(name => name.endsWith('.tgz'));
   if (!archive) throw new Error('npm pack did not produce an archive');
   mkdirSync(consumer);
