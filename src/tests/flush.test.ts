@@ -2,11 +2,11 @@
 import { Assert, Test } from "@rbxts/lunit";
 
 // Reactive
-import createEffect from "../reactive/createEffect";
-import createMemo from "../reactive/createMemo";
-import createSignal from "../reactive/createSignal";
-import flush from "../reactive/flush";
-import root from "../scope";
+import createEffect from "../old/reactive/createEffect";
+import createMemo from "../old/reactive/createMemo";
+import createSignal from "../old/reactive/createSignal";
+import flush from "../old/reactive/flush";
+import root from "../old/scope";
 
 class Flush {
     @Test
