@@ -1,0 +1,180 @@
+<div id="upstream-resolution" style="display:grid;gap:calc(var(--font-size-base)*1);">
+  <div style="display:grid;gap:calc(var(--font-size-base)*.5);padding-right:96px;">
+    <h1>Upstream resolution</h1>
+    <p class="text-muted">Arrows point from a source to its observer. Step through each topology to see queued upstream work resolve before downstream work.</p>
+  </div>
+
+  <div class="nav nav-pills" role="tablist" aria-label="Dependency topology">
+    <button class="nav-link active" role="tab" aria-selected="true" type="button" data-case="chain">Chain</button>
+    <button class="nav-link" role="tab" aria-selected="false" type="button" data-case="fanout">Fan-out</button>
+    <button class="nav-link" role="tab" aria-selected="false" type="button" data-case="diamond">Diamond</button>
+    <button class="nav-link" role="tab" aria-selected="false" type="button" data-case="multisource">Many sources</button>
+    <button class="nav-link" role="tab" aria-selected="false" type="button" data-case="cycle">Cycle</button>
+  </div>
+
+  <div class="viz-row" style="justify-content:space-between;align-items:center;">
+    <div id="upstream-status" class="text-small" aria-live="polite"></div>
+    <div class="viz-row">
+      <button id="upstream-back" class="btn btn-ghost" type="button">Back</button>
+      <button id="upstream-next" class="btn btn-primary" type="button">Next step</button>
+      <button id="upstream-reset" class="btn btn-ghost" type="button">Reset</button>
+    </div>
+  </div>
+
+  <svg id="upstream-svg" viewBox="0 0 720 390" role="img" aria-labelledby="upstream-title upstream-desc" style="width:100%;height:auto;min-height:320px;">
+    <title id="upstream-title">Reactive dependency resolution graph</title>
+    <desc id="upstream-desc">Interactive graph showing queued upstream nodes resolving before their downstream observers.</desc>
+    <defs>
+      <marker id="upstream-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted-foreground)"></path>
+      </marker>
+    </defs>
+    <g id="upstream-edges"></g>
+    <g id="upstream-nodes"></g>
+  </svg>
+
+  <div class="viz-row text-small" aria-label="Node state legend">
+    <span class="viz-badge" style="background:color-mix(in srgb,var(--muted) 78%,transparent);color:var(--foreground);">Idle</span>
+    <span class="viz-badge" style="background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--foreground);">Queued</span>
+    <span class="viz-badge" style="background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--foreground);">Inspecting</span>
+    <span class="viz-badge" style="background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--foreground);">Resolved</span>
+    <span class="viz-badge" style="background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--foreground);">Cycle</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("upstream-resolution");
+  const svgNodes = root.querySelector("#upstream-nodes");
+  const svgEdges = root.querySelector("#upstream-edges");
+  const status = root.querySelector("#upstream-status");
+  const next = root.querySelector("#upstream-next");
+  const back = root.querySelector("#upstream-back");
+  const reset = root.querySelector("#upstream-reset");
+
+  const cases = {
+    chain: {
+      name: "Linear chain",
+      nodes: [
+        ["S", "Signal", 90, 185], ["M1", "Memo", 270, 185],
+        ["M2", "Memo", 450, 185], ["E", "Effect", 630, 185]
+      ],
+      edges: [["S","M1"],["M1","M2"],["M2","E"]],
+      steps: [
+        { q:["S","M1","M2","E"], i:[], r:[], text:"A change leaves the whole chain queued." },
+        { q:["S","M1","M2","E"], i:["E"], r:[], text:"E checks upstream and finds queued M2." },
+        { q:["S","M1","M2"], i:["M2"], r:[], text:"M2 checks upstream and finds queued M1." },
+        { q:["S","M1"], i:["M1"], r:[], text:"M1 checks upstream and finds queued S." },
+        { q:["S"], i:["S"], r:[], text:"S has no queued source, so it resolves first." },
+        { q:["M1","M2","E"], i:[], r:["S"], text:"M1 can now recompute from the fresh signal." },
+        { q:["M2","E"], i:[], r:["S","M1"], text:"M2 recomputes after M1." },
+        { q:["E"], i:[], r:["S","M1","M2"], text:"The effect runs only after every source is fresh." },
+        { q:[], i:[], r:["S","M1","M2","E"], text:"The chain is fully resolved in source-to-observer order." }
+      ]
+    },
+    fanout: {
+      name: "Fan-out",
+      nodes: [["S","Signal",110,195],["A","Memo A",350,105],["B","Memo B",350,285],["E","Effect",610,195]],
+      edges: [["S","A"],["S","B"],["A","E"],["B","E"]],
+      steps: [
+        { q:["S","A","B","E"], i:[], r:[], text:"One source invalidates two independent branches." },
+        { q:["S","A","B","E"], i:["E"], r:[], text:"The effect waits because both branches are queued." },
+        { q:["S","B","E"], i:["A"], r:[], text:"A traces back to the shared signal." },
+        { q:["A","B","E"], i:[], r:["S"], text:"The shared signal resolves once." },
+        { q:["B","E"], i:[], r:["S","A"], text:"Branch A resolves." },
+        { q:["E"], i:[], r:["S","A","B"], text:"Branch B resolves independently." },
+        { q:[], i:[], r:["S","A","B","E"], text:"The effect observes both fresh branch values." }
+      ]
+    },
+    diamond: {
+      name: "Diamond and coalescing",
+      nodes: [["S","Signal",90,195],["A","Memo A",290,105],["B","Memo B",290,285],["C","Memo C",500,195],["E","Effect",660,195]],
+      edges: [["S","A"],["S","B"],["A","C"],["B","C"],["C","E"]],
+      steps: [
+        { q:["S","A","B","C","E"], i:[], r:[], text:"Both branches converge on C, but C appears in the queue once." },
+        { q:["S","A","B","C","E"], i:["C"], r:[], text:"C cannot resolve while either A or B is queued." },
+        { q:["A","B","C","E"], i:[], r:["S"], text:"The shared source resolves once for both branches." },
+        { q:["B","C","E"], i:[], r:["S","A"], text:"First branch resolves." },
+        { q:["C","E"], i:[], r:["S","A","B"], text:"Second branch resolves; C is still queued only once." },
+        { q:["E"], i:[], r:["S","A","B","C"], text:"C recomputes from both fresh inputs." },
+        { q:[], i:[], r:["S","A","B","C","E"], text:"The downstream effect runs once after convergence." }
+      ]
+    },
+    multisource: {
+      name: "Multiple sources",
+      nodes: [["S1","Signal 1",100,110],["S2","Signal 2",100,280],["M","Memo",380,195],["E","Effect",630,195]],
+      edges: [["S1","M"],["S2","M"],["M","E"]],
+      steps: [
+        { q:["S1","S2","M","E"], i:[], r:[], text:"Two source writes happen in the same batch." },
+        { q:["S1","S2","M","E"], i:["M"], r:[], text:"M discovers two queued upstream sources." },
+        { q:["S2","M","E"], i:[], r:["S1"], text:"The first source resolves." },
+        { q:["M","E"], i:[], r:["S1","S2"], text:"The second source resolves before M." },
+        { q:["E"], i:[], r:["S1","S2","M"], text:"M recomputes once using both fresh values." },
+        { q:[], i:[], r:["S1","S2","M","E"], text:"The effect sees one coherent combined result." }
+      ]
+    },
+    cycle: {
+      name: "Invalid cycle",
+      nodes: [["A","Memo A",210,195],["B","Memo B",510,195]],
+      edges: [["A","B"],["B","A"]],
+      steps: [
+        { q:["A","B"], i:[], r:[], text:"Both memos are queued and depend on each other." },
+        { q:["A","B"], i:["A"], r:[], text:"A looks upstream to B." },
+        { q:["A","B"], i:["B"], r:[], text:"B looks upstream to A, returning to the active path." },
+        { q:[], i:[], r:[], c:["A","B"], text:"No source can resolve first. The runtime must detect or reject the cycle." }
+      ]
+    }
+  };
+
+  let selected = "chain";
+  let step = 0;
+
+  function linePoint(a, b, distance) {
+    const dx = b[2] - a[2], dy = b[3] - a[3], length = Math.hypot(dx, dy) || 1;
+    return [a[2] + dx * distance / length, a[3] + dy * distance / length];
+  }
+
+  function render() {
+    const data = cases[selected];
+    const frame = data.steps[step];
+    const byId = Object.fromEntries(data.nodes.map(n => [n[0], n]));
+    const state = id => (frame.c || []).includes(id) ? "cycle" : frame.i.includes(id) ? "inspect" : frame.r.includes(id) ? "resolved" : frame.q.includes(id) ? "queued" : "idle";
+    const fill = { idle:"var(--muted)", queued:"color-mix(in srgb,var(--yellow) 22%,var(--card))", inspect:"color-mix(in srgb,var(--blue) 22%,var(--card))", resolved:"color-mix(in srgb,var(--green) 22%,var(--card))", cycle:"color-mix(in srgb,var(--red) 24%,var(--card))" };
+    const stroke = { idle:"var(--border)", queued:"var(--yellow)", inspect:"var(--blue)", resolved:"var(--green)", cycle:"var(--red)" };
+
+    svgEdges.innerHTML = data.edges.map(([from,to]) => {
+      const a = byId[from], b = byId[to];
+      const start = linePoint(a,b,54), end = linePoint(b,a,54);
+      return `<line x1="${start[0]}" y1="${start[1]}" x2="${end[0]}" y2="${end[1]}" stroke="var(--muted-foreground)" stroke-width="2" opacity=".72" marker-end="url(#upstream-arrow)"/>`;
+    }).join("");
+
+    svgNodes.innerHTML = data.nodes.map(n => {
+      const s = state(n[0]);
+      return `<g transform="translate(${n[2]} ${n[3]})" aria-label="${n[1]}: ${s}">
+        <circle r="50" fill="${fill[s]}" stroke="${stroke[s]}" stroke-width="${s === "inspect" || s === "cycle" ? 3 : 2}"/>
+        <text text-anchor="middle" y="-3" fill="var(--foreground)" style="font-size:14px;font-weight:500">${n[0]}</text>
+        <text text-anchor="middle" y="17" fill="var(--muted-foreground)" style="font-size:12px">${n[1]}</text>
+      </g>`;
+    }).join("");
+
+    status.textContent = `${data.name} · Step ${step + 1}/${data.steps.length} · ${frame.text}`;
+    back.disabled = step === 0;
+    next.disabled = step === data.steps.length - 1;
+    root.querySelectorAll("[data-case]").forEach(button => {
+      const active = button.dataset.case === selected;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  root.querySelectorAll("[data-case]").forEach(button => button.addEventListener("click", () => {
+    selected = button.dataset.case;
+    step = 0;
+    render();
+  }));
+  next.addEventListener("click", () => { step = Math.min(step + 1, cases[selected].steps.length - 1); render(); });
+  back.addEventListener("click", () => { step = Math.max(step - 1, 0); render(); });
+  reset.addEventListener("click", () => { step = 0; render(); });
+  render();
+})();
+</script>

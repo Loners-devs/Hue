@@ -1,25 +1,23 @@
 {
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
-    "noLib": true,
-    "strict": true,
-
-    "jsx": "react",
-    "jsxFactory": "Vide.jsx",
-    "jsxFragmentFactory": "Vide.Fragment",
-
-    "rootDir": "src",
-    "outDir": "out",
-    "moduleDetection": "force",
-    "typeRoots": ["node_modules/@rbxts"],
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "experimentalDecorators": true,
-    "downlevelIteration": true,
-
-    "declaration": true
-  },
-  "include": ["src"]
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "CommonJS",
+		"moduleResolution": "Node",
+		"moduleDetection": "force",
+		"noLib": true,
+		"strict": true,
+		"jsx": "react",
+		"jsxFactory": "Vide.jsx",
+		"jsxFragmentFactory": "Vide.Fragment",
+		"rootDirs": ["./src", "./tests"],
+		"typeRoots": ["node_modules/@rbxts"],
+		"allowSyntheticDefaultImports": true,
+		"resolveJsonModule": true,
+		"experimentalDecorators": true,
+		"downlevelIteration": true,
+		"noEmit": true,
+		"skipLibCheck": true
+	},
+	"include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"],
+	"exclude": ["place", "out", "out-tests", "node_modules"]
 }

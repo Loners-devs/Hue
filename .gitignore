@@ -12,6 +12,7 @@ pnpm-lock.yaml
 # Build output
 dist/
 out/
+out-tests/
 build/
 release.rbxlx
 release.rbxl
