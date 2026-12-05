@@ -10,37 +10,34 @@ export class Scope {
     public parent?: Scope;
 }
 
-class Node<T> {
+class Node {
     constructor(
         public category: string,
         public name?: string,
     ) {}
 
-    public cache?: T;
-
-    public readonly children = new Set<Node<unknown>>();
-    public readonly parents = new Set<Node<unknown>>();
+    public readonly children = new Set<Node>();
+    public readonly parents = new Set<Node>();
 
     public flush?: () => void;
 
     public queued = false;
 
     public disposed = false;
-    public stale = false;
 }
 
 let count = 0;
 
 class NodeGraph {
-    public listener?: Node<unknown>;
+    public listener?: Node;
     public owner?: Scope;
 
-    private queued: Node<unknown>[] = [];
+    private queued: Node[] = [];
 
     public flush() {
         let index = 0;
 
-        function upstream(node: Node<unknown>): Node<unknown> | undefined {
+        function upstream(node: Node): Node | undefined {
             for (const parent of node.parents) {
                 const earlier = upstream(parent);
 
@@ -70,8 +67,8 @@ class NodeGraph {
         this.queued.clear();
     }
 
-    public node<T>(category: string, name?: string) {
-        return new Node<T>(category, name);
+    public node(category: string, name?: string) {
+        return new Node(category, name);
     }
 
     public scope(child?: boolean) {
@@ -87,7 +84,7 @@ class NodeGraph {
         return scope;
     }
 
-    public run<T>(listener: Node<T>, callback: () => T) {
+    public run<T>(listener: Node, callback: () => T) {
         const previousListener = this.listener;
 
         this.listener = listener;
@@ -97,7 +94,7 @@ class NodeGraph {
         return result;
     }
 
-    public track(node: Node<unknown>) {
+    public track(node: Node) {
         const listener = this.listener;
         if (!listener) return;
 
@@ -115,7 +112,7 @@ class NodeGraph {
         return result;
     }
 
-    public notify(node: Node<unknown>) {
+    public notify(node: Node) {
         if (node.disposed) return;
 
         for (const parent of node.parents) {
@@ -125,7 +122,7 @@ class NodeGraph {
         }
     }
 
-    public queue(node: Node<unknown>) {
+    public queue(node: Node) {
         if (node.disposed) return;
 
         this.queued.push(node);
@@ -154,7 +151,7 @@ class NodeGraph {
         scope.cleanups.push(callback);
     }
 
-    public dispose(target: Node<unknown> | Scope) {
+    public dispose(target: Node | Scope) {
         if (target.disposed) return;
         target.disposed = true;
 

@@ -2,7 +2,7 @@
 import Graph from "../graph";
 
 export default function createEffect<T>(read: () => T, callback: (current: T, previous: T) => void | Hue.Scope.Cleanup) {
-    const node = Graph.node<T>("createEffect");
+    const node = Graph.node("createEffect");
 
     let cleanup: Hue.Scope.Cleanup | undefined;
     let previous: T;

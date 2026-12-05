@@ -1,54 +1,53 @@
 {
-	"name": "@rbxts/hue",
-	"version": "0.0.0",
-	"description": "A reactive UI package for Roblox.",
-	"main": "out/init.luau",
-	"types": "out/index.d.ts",
-	"packageManager": "bun@1.3.1",
-	"scripts": {
-		"build": "bun run compile && rojo build place/default.project.json -o place/release.rbxlx",
-		"compile": "rotor build -p tsconfig.build.json --type package && bun run --cwd place compile",
-		"dev": "bun run compile && concurrently --kill-others \"bun scripts/watch.mjs\" \"rojo serve place/default.project.json\"",
-		"ui": "bun run compile && rur-native --project place/default.project.json",
-		"bench": "bun run bench/index.ts",
-		"test:compile": "rotor build -p tsconfig.test.json --type package --noInclude --rojo test.project.json",
-		"test:run": "lunit out-tests",
-		"test": "bun run test:compile && bun run test:run"
-	},
-	"keywords": [
-		"roblox-ts"
-	],
-	"author": "Loner1536",
-	"license": "MIT",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/Loner1536/Hue.git"
-	},
-	"bugs": {
-		"url": "https://github.com/Loner1536/Hue/issues"
-	},
-	"files": [
-		"out",
-		"!**/*.tsbuildinfo",
-		"!**/*.spec.lua",
-		"!**/*.spec.d.ts"
-	],
-	"publishConfig": {
-		"access": "public"
-	},
-	"dependencies": {
-		"@rbxts/services": "^1.6.0",
-		"@rbxts/set-timeout": "^1.1.2",
-		"@rbxts/ui-labs": "^2.4.2",
-		"concurrently": "^9.2.1",
-		"turbo": "^2.8.10"
-	},
-	"devDependencies": {
-		"@rbxts/compiler-types": "3.0.0-types.0",
-		"@rbxts/lunit": "^4.4.1",
-		"@rbxts/types": "^1.0.891",
-		"prettier": "^3.10.2",
-		"roblox-ts": "3.0.0",
-		"typescript": "^5.9.3"
-	}
+  "name": "@rbxts/hue",
+  "version": "0.0.0",
+  "description": "A reactive UI package for Roblox.",
+  "main": "out/init.luau",
+  "types": "out/index.d.ts",
+  "packageManager": "bun@1.3.1",
+  "scripts": {
+    "dev": "bun run compile && concurrently --kill-others \"bun scripts/watch.mjs\" \"rojo serve place/default.project.json\"",
+    "test": "rotor build -p tsconfig.test.json --type package --noInclude --rojo test.project.json && lunit out-tests",
+    "compile": "rotor build -p tsconfig.build.json --type package && bun run --cwd place compile",
+    "build": "bun run compile && rojo build place/default.project.json -o place/release.rbxlx",
+    "ui": "bun run compile && rur-native --project place/default.project.json",
+    "format": "bunx prettier --write src/",
+    "bench": "bun run bench/index.ts"
+  },
+  "keywords": [
+    "roblox-ts"
+  ],
+  "author": "Loner1536",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Loner1536/Hue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Loner1536/Hue/issues"
+  },
+  "files": [
+    "out",
+    "!**/*.tsbuildinfo",
+    "!**/*.spec.lua",
+    "!**/*.spec.d.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@rbxts/services": "^1.6.0",
+    "@rbxts/set-timeout": "^1.1.2",
+    "@rbxts/ui-labs": "^2.4.2",
+    "concurrently": "^9.2.1",
+    "turbo": "^2.8.10"
+  },
+  "devDependencies": {
+    "@rbxts/compiler-types": "3.0.0-types.0",
+    "@rbxts/lunit": "^4.4.1",
+    "@rbxts/types": "^1.0.891",
+    "prettier": "^3.10.2",
+    "roblox-ts": "3.0.0",
+    "typescript": "^5.9.3"
+  }
 }

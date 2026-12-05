@@ -2,34 +2,37 @@
 import Graph from "../graph";
 
 export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal<T> {
-    const node = Graph.node<T>("createSignal");
+    const node = Graph.node("createSignal");
 
     const isDerived = typeIs(initialValue, "function");
-    let pending = false;
 
-    let solved: T;
+    let value: T;
     if (isDerived) {
-        solved = Graph.run(node, initialValue);
+        value = Graph.run(node, initialValue);
 
         Graph.onCleanup(() => Graph.dispose(node));
-    } else solved = initialValue;
+    } else value = initialValue;
 
-    let pendingValue = solved;
-    let value = solved;
+    let pendingValue = value;
+    let pending = false;
 
     function flush() {
         if (node.disposed) return;
 
-        if (isDerived && !pending) {
-            const result = Graph.run(node, initialValue);
-            if (result === value) return;
+        let result: T;
 
-            value = result;
-        } else if (pending) {
-            value = pendingValue;
+        if (pending) {
+            result = pendingValue;
             pending = false;
+        } else if (isDerived) {
+            result = Graph.run(node, initialValue);
+        } else {
+            return;
         }
 
+        if (result === value) return;
+
+        value = result;
         Graph.notify(node);
     }
 
@@ -40,12 +43,10 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
     }
 
     function setter(newValue: T | ((previous: T) => T)): void {
-        let result: T;
+        let previous = pending ? pendingValue : value;
+        let result = typeIs(newValue, "function") ? newValue(previous) : newValue;
 
-        if (typeIs(newValue, "function")) {
-            const previous = pending ? pendingValue : value;
-            result = newValue(previous);
-        } else result = newValue;
+        if (result === previous) return;
 
         pendingValue = result;
         pending = true;
