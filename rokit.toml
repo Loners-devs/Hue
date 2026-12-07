@@ -3,3 +3,5 @@ rojo = "rojo-rbx/rojo@7.7.0"
 rotor = "uproot/rotor@2.2.1"
 rur-native = "Loner1536/roblox-ui-renderer@0.15.2"
 lune = "lune-org/lune@0.11.2"
+
+wally = "UpliftGames/wally@0.3.2"

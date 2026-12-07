@@ -6,6 +6,40 @@ import Hue, { createSignal, createMemo } from "./";
 
 class createMemoTests {
     @Test
+    public propagatesOnlyWhenMemoOutputChanges() {
+        const [health, setHealth] = createSignal(95);
+        let lowHealthRuns = 0;
+        let labelRuns = 0;
+
+        Hue.root(() => {
+            const lowHealth = createMemo(() => {
+                lowHealthRuns++;
+                return health() < 20;
+            });
+            const label = createMemo(() => {
+                labelRuns++;
+                return lowHealth() ? "Low" : "OK";
+            });
+
+            Assert.equal(label(), "OK");
+            Assert.equal(lowHealthRuns, 1);
+            Assert.equal(labelRuns, 1);
+
+            setHealth(94);
+            Hue.flush();
+            Assert.equal(label(), "OK");
+            Assert.equal(lowHealthRuns, 2);
+            Assert.equal(labelRuns, 1);
+
+            setHealth(19);
+            Hue.flush();
+            Assert.equal(label(), "Low");
+            Assert.equal(lowHealthRuns, 3);
+            Assert.equal(labelRuns, 2);
+        });
+    }
+
+    @Test
     public updateDeriveValueOnChildFlush() {
         const [price, setPrice] = createSignal(100);
 
@@ -70,6 +104,25 @@ class createMemoTests {
             Assert.equal(firstRuns, 2);
             Assert.equal(secondRuns, 2);
         });
+    }
+    @Test
+    public unObservedRunsOnUnObserved() {
+        let unObservedRan = false;
+
+        const [price] = createSignal(10);
+        const [discount] = createSignal(0.9);
+
+        Hue.root(() => {
+            const discountPrice = createMemo(() => price() * discount(), { unobserved: () => (unObservedRan = true) });
+
+            const dispose = Hue.root(() => {
+                createMemo(() => discountPrice() / 2);
+            });
+
+            dispose();
+        });
+
+        Assert.equal(unObservedRan, true);
     }
 }
 

@@ -3,8 +3,30 @@ import { Assert, Test } from "@rbxts/lunit";
 
 // Internal
 import Hue, { createSignal, createMemo } from "./";
+import Graph from "./graph";
 
 class createSignalTests {
+    @Test
+    public queuesRepeatedWritesOncePerFlush() {
+        const [health, setHealth] = createSignal(100);
+        setHealth(90);
+        setHealth(80);
+        setHealth(70);
+
+        // The final value alone can't reveal duplicate queue entries.
+        const pendingCount = Graph["queued"].size();
+        const beforeFlush = health();
+        Hue.flush();
+        Assert.equal(beforeFlush, 100);
+        Assert.equal(health(), 70);
+        Assert.equal(Graph["queued"].size(), 0);
+        Assert.equal(pendingCount, 1);
+
+        setHealth(60);
+        Hue.flush();
+        Assert.equal(health(), 60);
+    }
+
     @Test
     public pendChangesUntilFlush() {
         const [value, setValue] = createSignal(0);
@@ -64,6 +86,22 @@ class createSignalTests {
             Assert.equal(halfPrice(), 25);
             Assert.equal(derivationRuns, 2);
         });
+    }
+    @Test
+    public unObservedRunsOnUnObserved() {
+        let unObservedRan = false;
+
+        const [price] = createSignal(10, {
+            unobserved: () => (unObservedRan = true),
+        });
+
+        const dispose = Hue.root(() => {
+            createMemo(() => price() / 2);
+        });
+
+        dispose();
+
+        Assert.equal(unObservedRan, true);
     }
 }
 

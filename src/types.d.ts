@@ -3,9 +3,21 @@ declare namespace Hue {
     namespace Signal {
         type Options<T> = {
             name?: string;
+
+            equals?: (previous: T, current: T) => boolean;
+            unobserved?: () => void;
         };
         type Setter<T> = (newValue: T | ((previous: T) => T)) => void;
         type Getter<T> = () => T;
+    }
+
+    namespace Memo {
+        type Options<T> = {
+            name?: string;
+
+            equals?: (previous: T, currnet: T) => boolean;
+            unobserved?: () => void;
+        };
     }
 
     type Scope = import("./graph").Scope;

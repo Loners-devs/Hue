@@ -1,8 +1,8 @@
 // Internal
 import Graph from "../graph";
 
-export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal<T> {
-    const node = Graph.node("createSignal");
+export default function createSignal<T>(initialValue: T | (() => T), options?: Hue.Signal.Options<T>): Hue.Signal<T> {
+    const node = Graph.node("createSignal", options?.name);
 
     const isDerived = typeIs(initialValue, "function");
 
@@ -46,7 +46,8 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
         let previous = pending ? pendingValue : value;
         let result = typeIs(newValue, "function") ? newValue(previous) : newValue;
 
-        if (result === previous) return;
+        if (options?.equals && options?.equals(previous, result)) return;
+        else if (result === previous) return;
 
         pendingValue = result;
         pending = true;
@@ -55,5 +56,7 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
     }
 
     node.flush = flush;
+    node.unobserved = options?.unobserved;
+
     return $tuple(getter, setter);
 }

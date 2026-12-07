@@ -99,3 +99,6 @@ Desktop.ini
 .turbo/
 .pnp/
 .pnp.js
+
+/bench/Packages/
+!/bench/wally.lock

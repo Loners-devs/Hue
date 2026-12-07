@@ -16,10 +16,11 @@ class Node {
         public name?: string,
     ) {}
 
-    public readonly children = new Set<Node>();
-    public readonly parents = new Set<Node>();
+    public readonly dependencies = new Set<Node>();
+    public readonly subscribers = new Set<Node>();
 
     public flush?: () => void;
+    public unobserved?: () => void;
 
     public queued = false;
 
@@ -33,29 +34,36 @@ class NodeGraph {
     public owner?: Scope;
 
     private queued: Node[] = [];
+    private scheduled = false;
 
     public flush() {
         let index = 0;
 
-        function upstream(node: Node): Node | undefined {
-            for (const parent of node.parents) {
-                const earlier = upstream(parent);
+        function findQueuedSubscriber(node: Node): Node | void {
+            for (const subscriber of node.subscribers) {
+                if (subscriber.queued) return subscriber;
+                const earlier = findQueuedSubscriber(subscriber);
 
                 if (earlier) return earlier;
-                if (parent.queued) return parent;
             }
 
-            return undefined;
+            return;
         }
 
         while (true) {
             const node = this.queued[index];
             if (!node) break;
+            else if (!node.queued) {
+                index++;
 
-            const ancestor = upstream(node);
-            if (ancestor) {
-                ancestor.queued = false;
-                ancestor.flush?.();
+                continue;
+            }
+
+            const hasLaterEntry = index + 1 < this.queued.size();
+            const subscriber = hasLaterEntry ? findQueuedSubscriber(node) : undefined;
+            if (subscriber) {
+                subscriber.queued = false;
+                subscriber.flush?.();
             } else {
                 node.queued = false;
                 node.flush?.();
@@ -96,10 +104,10 @@ class NodeGraph {
 
     public track(node: Node) {
         const listener = this.listener;
-        if (!listener) return;
+        if (!listener || listener.dependencies.has(node)) return;
 
-        if (!listener.children.has(node)) listener.children.add(node);
-        node.parents.add(listener);
+        listener.dependencies.add(node);
+        node.subscribers.add(listener);
     }
 
     public untrack<T>(getter: Hue.Signal.Getter<T>) {
@@ -115,20 +123,26 @@ class NodeGraph {
     public notify(node: Node) {
         if (node.disposed) return;
 
-        for (const parent of node.parents) {
-            if (parent.disposed || parent.queued) continue;
+        for (const subscriber of node.subscribers) {
+            if (subscriber.disposed || subscriber.queued) continue;
 
-            this.queue(parent);
+            this.queue(subscriber);
         }
     }
 
     public queue(node: Node) {
-        if (node.disposed) return;
+        if (node.disposed || node.queued) return;
 
         this.queued.push(node);
         node.queued = true;
 
-        task.defer(() => this.flush());
+        if (this.scheduled) return;
+        else this.scheduled = true;
+
+        task.defer(() => {
+            this.flush();
+            this.scheduled = false;
+        });
     }
 
     public runWithOwner<T>(scope: Scope, callback: Hue.Signal.Getter<T>) {
@@ -178,10 +192,16 @@ class NodeGraph {
                 index++;
             }
         } else {
-            for (const parent of target.parents) {
-                parent.children.delete(target);
+            for (const subscriber of target.subscribers) {
+                subscriber.dependencies.delete(target);
             }
-            target.parents.clear();
+            target.subscribers.clear();
+
+            for (const dependency of target.dependencies) {
+                dependency.subscribers.delete(target);
+
+                if (dependency.subscribers.size() >= 0) dependency.unobserved?.();
+            }
         }
     }
 }
