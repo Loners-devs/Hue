@@ -4,6 +4,7 @@ import Graph from "./graph";
 // Nodes
 import createSignal from "./nodes/createSignal";
 import createEffect from "./nodes/createEffect";
+import createMemo from "./nodes/createMemo";
 
 // Render
 import jsx, { Fragment } from "./render/jsx";
@@ -15,7 +16,7 @@ import root from "./render/root";
 const flush = () => Graph.flush();
 
 export { flush };
-export { create, mount, story, root, createSignal, createEffect };
+export { create, mount, story, root, createSignal, createEffect, createMemo };
 
 const runtime = {
     create,
@@ -27,6 +28,7 @@ const runtime = {
     root,
     createSignal,
     createEffect,
+    createMemo,
 
     jsx,
     Fragment,
