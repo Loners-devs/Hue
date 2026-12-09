@@ -3,6 +3,8 @@ import Graph from "../graph";
 
 function calculate<T>(node: Hue.Node, value: T | (() => T)) {
     if (typeIs(value, "function")) {
+        Graph.cleanup(() => Graph.dispose(node));
+
         return Graph.run(node, value);
     }
 
@@ -21,8 +23,13 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
     function flush() {
         if (node.disposed) return;
 
-        let result = calculate(node, derived ? initialValue : pendingValue);
-        if (result === value) return;
+        let result;
+        if (pending) {
+            result = pendingValue;
+            pending = false;
+        } else if (derived) {
+            result = calculate(node, initialValue);
+        } else return;
 
         value = result;
         Graph.ping(node);
