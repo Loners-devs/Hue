@@ -1,3 +1,6 @@
+// Internal
+import Graph from "./graph";
+
 // Nodes
 import createSignal from "./nodes/createSignal";
 
@@ -8,11 +11,17 @@ import story from "./render/story";
 import mount from "./render/mount";
 import root from "./render/root";
 
+const flush = () => Graph.flush();
+
+export { flush };
 export { create, mount, story, root, createSignal };
+
 const runtime = {
     create,
     mount,
     story,
+
+    flush,
 
     root,
     createSignal,

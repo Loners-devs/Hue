@@ -25,16 +25,45 @@ class Node {
 }
 
 class NodeGraph {
+    private pending = new Array<Node>();
+    private flushing = false;
+
     public currentScope?: Scope;
     public currentNode?: Node;
 
+    // Main
+    public flush() {
+        if (this.flushing) return;
+        this.flushing = true;
+
+        function deepSearch(node: Node) {
+            for (const dependency of node.dependencies) {
+                if (dependency.queued && !dependency.disposed) deepSearch(dependency);
+            }
+
+            if (!node.queued) return;
+            node.queued = false;
+            node.flush?.();
+        }
+
+        let index = 0;
+        while (true) {
+            const node = this.pending[index];
+            if (!node) break;
+
+            if (node.queued && !node.disposed) deepSearch(node);
+
+            index++;
+        }
+
+        this.pending.clear();
+        this.flushing = false;
+    }
+
+    // Scope
     public scope(parent?: Scope) {
         return new Scope(parent);
     }
-    public node(category: string, name?: string) {
-        return new Node(category, name);
-    }
-
     public cleanup(callback: Hue.Scope.Cleanup) {
         const scope = this.currentScope;
         if (!scope || scope.disposed) return;
@@ -42,6 +71,50 @@ class NodeGraph {
         scope.cleanups.push(callback);
     }
 
+    // Node
+    public node(category: string, name?: string) {
+        return new Node(category, name);
+    }
+    public queue(node: Node) {
+        if (node.disposed || node.queued) return;
+
+        node.queued = true;
+        this.pending.push(node);
+
+        if (!this.flushing) {
+            task.defer(() => {
+                this.flush();
+            });
+        }
+    }
+
+    public run<T>(node: Node, callback: () => T) {
+        const previous = this.currentNode;
+
+        this.currentNode = node;
+        const result = callback();
+        this.currentNode = previous;
+
+        return result;
+    }
+
+    public ping(node: Node) {
+        if (node.disposed) return;
+
+        for (const subscriber of node.subscribers) {
+            this.queue(subscriber);
+        }
+    }
+
+    public bind(node: Node) {
+        const currentNode = this.currentNode;
+        if (node.disposed || !currentNode) return;
+
+        node.subscribers.add(currentNode);
+        currentNode.dependencies.add(node);
+    }
+
+    // Universal
     public dispose(target: Scope | Node) {
         if (target.disposed) return;
         target.disposed = true;

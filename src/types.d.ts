@@ -5,6 +5,7 @@ declare namespace Hue {
         type Getter<T> = () => T;
     }
 
+    type Node = import("./graph").Node;
     type Scope = import("./graph").Scope;
     namespace Scope {
         type Cleanup = () => void;
