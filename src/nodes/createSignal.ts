@@ -3,16 +3,14 @@ import Graph from "../graph";
 
 function calculate<T>(node: Hue.Node, value: T | (() => T)) {
     if (typeIs(value, "function")) {
-        Graph.cleanup(() => Graph.dispose(node));
-
         return Graph.run(node, value);
     }
 
     return value;
 }
 
-export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal<T> {
-    const node = Graph.node("createSignal");
+export default function createSignal<T>(initialValue: T | (() => T), options?: Hue.Signal.Options<T>): Hue.Signal<T> {
+    const node = Graph.node("createSignal", options?.name);
 
     const derived = typeIs(initialValue, "function");
     let value = calculate(node, initialValue);
@@ -31,6 +29,8 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
             result = calculate(node, initialValue);
         } else return;
 
+        if (result === value) return;
+
         value = result;
         Graph.ping(node);
     }
@@ -47,7 +47,8 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
 
         const previous = pending ? pendingValue : value;
         const result = typeIs(newValue, "function") ? newValue(previous) : newValue;
-        if (result === previous) return;
+        if (options?.equals && options?.equals(result, previous)) return;
+        else if (result === previous) return;
 
         pendingValue = result;
         pending = true;
@@ -56,6 +57,11 @@ export default function createSignal<T>(initialValue: T | (() => T)): Hue.Signal
     }
 
     node.flush = flush;
+    node.unobserved = options?.unobserved;
+
+    if (Graph.currentScope) {
+        Graph.cleanup(() => Graph.dispose(node));
+    }
 
     return $tuple(getter, setter);
 }
