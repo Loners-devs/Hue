@@ -1,9 +1,6 @@
 // Internal
 import Graph from "../graph";
 
-// Nodes
-import createEffect from "../nodes/useEffect";
-
 function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
     if (child === undefined) return;
 
@@ -34,13 +31,13 @@ export default function create<T extends Hue.Instance.Tag>(tag: T) {
 
                 if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
                     const connection = member.Connect(value);
-                    Graph.onCleanup(() => connection.Disconnect());
+                    Graph.cleanup(() => connection.Disconnect());
 
                     continue;
                 } else {
-                    createEffect<unknown>(value, (result) => {
-                        members[key] = result;
-                    });
+                    // createEffect<unknown>(value, (result) => {
+                    //     members[key] = result;
+                    // });
 
                     continue;
                 }

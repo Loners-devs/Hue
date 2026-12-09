@@ -1,10 +1,5 @@
-// Internal
-import Graph from "./graph";
-
 // Nodes
 import createSignal from "./nodes/createSignal";
-import createEffect from "./nodes/useEffect";
-import createMemo from "./nodes/createMemo";
 
 // Render
 import jsx, { Fragment } from "./render/jsx";
@@ -13,22 +8,14 @@ import story from "./render/story";
 import mount from "./render/mount";
 import root from "./render/root";
 
-const flush = () => Graph.flush();
-const untrack = <T>(getter: () => T) => Graph.untrack(getter);
-
-export { create, mount, story, untrack, flush, root, createSignal, createEffect, createMemo };
+export { create, mount, story, root, createSignal };
 const runtime = {
     create,
     mount,
     story,
 
-    untrack,
-    flush,
-
     root,
     createSignal,
-    createEffect,
-    createMemo,
 
     jsx,
     Fragment,

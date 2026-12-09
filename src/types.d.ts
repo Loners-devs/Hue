@@ -1,38 +1,13 @@
 declare namespace Hue {
     type Signal<T> = LuaTuple<[Hue.Signal.Getter<T>, Hue.Signal.Setter<T>]>;
     namespace Signal {
-        type Options<T> = {
-            name?: string;
-
-            equals?: (previous: T, current: T) => boolean;
-            unobserved?: () => void;
-        };
         type Setter<T> = (newValue: T | ((previous: T) => T)) => void;
         type Getter<T> = () => T;
-    }
-
-    namespace Memo {
-        type Options<T> = {
-            name?: string;
-
-            equals?: (previous: T, currnet: T) => boolean;
-            unobserved?: () => void;
-        };
     }
 
     type Scope = import("./graph").Scope;
     namespace Scope {
         type Cleanup = () => void;
-    }
-
-    type Context<T> = (props: Hue.Context.Props<T>) => Hue.Instance.Allowed[] | undefined;
-    namespace Context {
-        type Props<T> = {
-            value: T;
-            children?: Array<Signal.Getter<Hue.Instance.Allowed>>;
-        };
-        type Value = { value: unknown };
-        type Key = Hue.Context<never>;
     }
 
     namespace Instance {

@@ -3,14 +3,14 @@ import Graph from "../graph";
 
 export default function root(setup: () => void): Hue.Scope.Cleanup {
     const scope = Graph.scope();
-    const previous = Graph.owner;
+    const previous = Graph.currentScope;
 
     scope.parent = previous;
     previous?.children.push(scope);
 
-    Graph.owner = scope;
+    Graph.currentScope = scope;
     const [ok, message] = pcall(setup);
-    Graph.owner = previous;
+    Graph.currentScope = previous;
 
     if (!ok) {
         Graph.dispose(scope);
