@@ -2,9 +2,9 @@
 import { Assert, Test } from "@rbxts/lunit";
 
 // Internal
-import Hue, { createSignal } from "./";
+import Hue, { createSignal } from "../../src";
 
-class createSignalTests {
+class Signal {
     @Test
     public staticSetter() {
         const [price, setPrice] = createSignal(10);
@@ -60,4 +60,4 @@ class createSignalTests {
     }
 }
 
-export = createSignalTests;
+export = Signal;

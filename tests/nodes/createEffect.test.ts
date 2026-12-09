@@ -2,9 +2,9 @@
 import { Assert, Test } from "@rbxts/lunit";
 
 // Internal
-import Hue, { createSignal, createEffect } from "./";
+import Hue, { createSignal, createEffect } from "../../src";
 
-class createEffectTests {
+class Effect {
     @Test
     public recomputeOnSignalChange() {
         const [price, setPrice] = createSignal(100);
@@ -24,4 +24,4 @@ class createEffectTests {
     }
 }
 
-export = createEffectTests;
+export = Effect;
