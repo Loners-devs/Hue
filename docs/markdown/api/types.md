@@ -1,0 +1,48 @@
+# Types
+
+Hue's declarations add the `Hue` namespace and global `JSX` namespace to roblox-ts projects. These types are available alongside the default package import.
+
+## Signals
+
+| Type | Meaning |
+| --- | --- |
+| `Hue.Signal<T>` | `LuaTuple` containing a getter and setter for `T`. |
+| `Hue.Signal.Getter<T>` | `() => T`, a signal read function. |
+| `Hue.Signal.Setter<T>` | Accepts `T` or `(previous: T) => T`. |
+| `Hue.Signal.Options<T>` | Optional `name`, `equals`, and `unobserved` settings for `createSignal`. |
+
+## Scopes and nodes
+
+| Type | Meaning |
+| --- | --- |
+| `Hue.Scope` | The reactive ownership scope type. |
+| `Hue.Scope.Cleanup` | `() => void`, used as a cleanup function. |
+| `Hue.Node` | The reactive graph node type used by Hue's declarations. This is an implementation-level type. |
+
+## GUI types
+
+| Type | Meaning |
+| --- | --- |
+| `Hue.Instance.Allowed` | `GuiBase2d`, the Instance type accepted as a Hue view or mount target. |
+| `Hue.Instance.Child` | A GUI Instance, nested child arrays, or `undefined`. |
+| `Hue.Instance.Name` | Creatable Roblox class names assignable to `GuiBase2d`. |
+| `Hue.Instance.Tag` | Lower camel-case tags mapped from `Hue.Instance.Name`. |
+| `Hue.Instance.ClassByTag` | Mapping from a Hue tag to its Roblox class name. |
+| `Hue.Instance.MaybeSignal<T>` | A value of `T` or a getter returning `T`. |
+| `Hue.Instance.Events<I>` | Event callback properties for an Instance type. |
+| `Hue.Instance.PropsFor<P>` | Optional properties whose values may be direct values or signal getters. |
+| `Hue.Instance.Properties<T>` | Writable properties and event callbacks for a creatable GUI class. |
+| `Hue.Instance.ParentProps<T>` | `Properties<T>` plus `children` and numeric child entries. |
+
+## JSX types
+
+| Type | Meaning |
+| --- | --- |
+| `JSX.Element` | A `Hue.Instance.Allowed` value or an array of allowed children. |
+| `JSX.IntrinsicElements` | Tag-to-props mapping used by TypeScript to type-check JSX tags. |
+
+The default `Hue` object includes `jsx` and `Fragment` for TypeScript JSX. They are not named exports. Configure `jsxFactory` and `jsxFragmentFactory` as `Hue.jsx` and `Hue.Fragment` in `tsconfig.json`.
+
+## Luau types (planned)
+
+The Luau wrapper is not defined yet, so it has no stable type reference. Its types will be documented separately from these TypeScript declarations. See [Luau API (planned)](/api/luau).
