@@ -24,8 +24,6 @@ features:
 
 ## Project status
 
-<p class="ai-assistance-note">Created with AI assistance</p>
-
 Hue is an early-stage package. Its public API and behavior may change as development continues. Expect rough edges and avoid relying on it for production experiences yet.
 
 Start with [Quick start](/getting-started) to add Hue to a roblox-ts game and mount your first view.
