@@ -3,7 +3,7 @@ import Graph from "./graph";
 
 // Nodes
 import createSignal from "./nodes/createSignal";
-import createEffect from "./nodes/useEffect";
+import createEffect from "./nodes/createEffect";
 import createMemo from "./nodes/createMemo";
 
 // Render
@@ -14,15 +14,15 @@ import mount from "./render/mount";
 import root from "./render/root";
 
 const flush = () => Graph.flush();
-const untrack = <T>(getter: () => T) => Graph.untrack(getter);
 
-export { create, mount, story, untrack, flush, root, createSignal, createEffect, createMemo };
+export { flush };
+export { create, mount, story, root, createSignal, createEffect, createMemo };
+
 const runtime = {
     create,
     mount,
     story,
 
-    untrack,
     flush,
 
     root,

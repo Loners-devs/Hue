@@ -1,13 +1,10 @@
 export class Scope {
-    constructor(public readonly id: number) {}
+    constructor(public parent?: Scope) {}
 
-    public disposed = false;
-
-    public readonly contextValues = new Map<Hue.Context.Key, Hue.Context.Value>();
     public readonly cleanups: Hue.Scope.Cleanup[] = [];
     public readonly children: Scope[] = [];
 
-    public parent?: Scope;
+    public disposed = false;
 }
 
 class Node {
@@ -27,181 +24,105 @@ class Node {
     public disposed = false;
 }
 
-let count = 0;
-
 class NodeGraph {
-    public listener?: Node;
-    public owner?: Scope;
+    private pending = new Array<Node>();
+    private flushing = false;
 
-    private queued: Node[] = [];
-    private scheduled = false;
+    public currentScope?: Scope;
+    public currentNode?: Node;
 
+    // Main
     public flush() {
+        if (this.flushing) return;
+        this.flushing = true;
+
+        function deepSearch(node: Node) {
+            for (const dependency of node.dependencies) {
+                if (dependency.queued && !dependency.disposed) deepSearch(dependency);
+            }
+
+            if (!node.queued) return;
+            node.queued = false;
+            node.flush?.();
+        }
+
         let index = 0;
-
-        function findQueuedSubscriber(node: Node): Node | void {
-            for (const subscriber of node.subscribers) {
-                if (subscriber.queued) return subscriber;
-                const earlier = findQueuedSubscriber(subscriber);
-
-                if (earlier) return earlier;
-            }
-
-            return;
-        }
-
         while (true) {
-            const node = this.queued[index];
+            const node = this.pending[index];
             if (!node) break;
-            else if (!node.queued) {
-                index++;
 
-                continue;
-            }
+            if (node.queued && !node.disposed) deepSearch(node);
 
-            const hasLaterEntry = index + 1 < this.queued.size();
-            const subscriber = hasLaterEntry ? findQueuedSubscriber(node) : undefined;
-            if (subscriber) {
-                subscriber.queued = false;
-                subscriber.flush?.();
-            } else {
-                node.queued = false;
-                node.flush?.();
-
-                index++;
-            }
+            index++;
         }
 
-        this.queued.clear();
+        this.pending.clear();
+        this.flushing = false;
     }
 
+    // Scope
+    public scope(parent?: Scope) {
+        return new Scope(parent);
+    }
+    public cleanup(callback: Hue.Scope.Cleanup) {
+        const scope = this.currentScope;
+        if (!scope || scope.disposed) return;
+
+        scope.cleanups.push(callback);
+    }
+
+    // Node
     public node(category: string, name?: string) {
         return new Node(category, name);
     }
+    public queue(node: Node) {
+        if (node.disposed || node.queued) return;
 
-    public scope(child?: boolean) {
-        count++;
+        node.queued = true;
+        this.pending.push(node);
 
-        const scope = new Scope(count);
-        const currentScope = this.owner;
-        if (child && currentScope) {
-            scope.parent = currentScope;
-            currentScope.children.push(scope);
+        if (!this.flushing) {
+            task.defer(() => {
+                this.flush();
+            });
         }
-
-        return scope;
     }
 
-    public run<T>(listener: Node, callback: () => T) {
-        const previousListener = this.listener;
+    public run<T>(node: Node, callback: () => T) {
+        const previous = this.currentNode;
 
-        this.listener = listener;
+        this.currentNode = node;
         const result = callback();
-        this.listener = previousListener;
+        this.currentNode = previous;
 
         return result;
     }
 
-    public track(node: Node) {
-        const listener = this.listener;
-        if (!listener || listener.dependencies.has(node)) return;
-
-        listener.dependencies.add(node);
-        node.subscribers.add(listener);
-    }
-
-    public untrack<T>(getter: Hue.Signal.Getter<T>) {
-        const listener = this.listener;
-        if (listener) this.listener = undefined;
-
-        const result = getter();
-        this.listener = listener;
-
-        return result;
-    }
-
-    public notify(node: Node) {
+    public ping(node: Node) {
         if (node.disposed) return;
 
         for (const subscriber of node.subscribers) {
-            if (subscriber.disposed || subscriber.queued) continue;
-
             this.queue(subscriber);
         }
     }
 
-    public queue(node: Node) {
-        if (node.disposed || node.queued) return;
+    public bind(node: Node) {
+        const currentNode = this.currentNode;
+        if (node.disposed || !currentNode) return;
 
-        this.queued.push(node);
-        node.queued = true;
-
-        if (this.scheduled) return;
-        else this.scheduled = true;
-
-        task.defer(() => {
-            this.flush();
-            this.scheduled = false;
-        });
+        node.subscribers.add(currentNode);
+        currentNode.dependencies.add(node);
     }
 
-    public runWithOwner<T>(scope: Scope, callback: Hue.Signal.Getter<T>) {
-        if (scope.disposed) return;
-
-        const previous = this.owner;
-        this.owner = scope;
-
-        const [success, result] = pcall(callback);
-        this.owner = previous;
-
-        assert(success, `runWithOwner callback failed: ${tostring(result)}`);
-        return result;
-    }
-
-    public onCleanup(callback: () => void) {
-        const scope = this.owner;
-
-        assert(scope, "onCleanup() needs an active root");
-        scope.cleanups.push(callback);
-    }
-
-    public dispose(target: Node | Scope) {
+    // Universal
+    public dispose(target: Scope | Node) {
         if (target.disposed) return;
         target.disposed = true;
 
         if (target instanceof Scope) {
-            let index = 0;
-
-            while (target.children.size() > 0) {
-                const child = target.children[index];
-                if (!child) break;
-
-                target.children.remove(0);
-                this.dispose(child);
-                index++;
-            }
-
-            index = 0;
-
-            while (target.cleanups.size() > 0) {
-                const cleanup = target.cleanups[index];
-                const [ok, message] = pcall(cleanup);
-
-                target.cleanups.remove(0);
-                if (!ok) warn(message);
-                index++;
-            }
+            // Scope
         } else {
-            for (const subscriber of target.subscribers) {
-                subscriber.dependencies.delete(target);
-            }
-            target.subscribers.clear();
-
-            for (const dependency of target.dependencies) {
-                dependency.subscribers.delete(target);
-
-                if (dependency.subscribers.size() >= 0) dependency.unobserved?.();
-            }
+            // Node
         }
     }
 }

@@ -7,12 +7,15 @@
   "packageManager": "bun@1.3.1",
   "scripts": {
     "dev": "bun run compile && concurrently --kill-others \"bun scripts/watch.mjs\" \"rojo serve place/default.project.json\"",
-    "test": "rotor build -p tsconfig.test.json --type package --noInclude --rojo test.project.json && lunit out-tests",
+    "test": "rotor build -p tsconfig.test.json --type package --noInclude --rojo test.project.json && node scripts/test.mjs",
     "compile": "rotor build -p tsconfig.build.json --type package && bun run --cwd place compile",
     "build": "bun run compile && rojo build place/default.project.json -o place/release.rbxlx",
     "ui": "bun run compile && rur-native --project place/default.project.json",
     "format": "bunx prettier --write src/",
-    "bench": "bun run bench/index.ts"
+    "bench": "bun run bench/index.ts",
+    "docs:dev": "vitepress dev docs/config",
+    "docs:build": "vitepress build docs/config",
+    "docs:preview": "vitepress preview docs/config"
   },
   "keywords": [
     "roblox-ts"
@@ -48,6 +51,7 @@
     "@rbxts/types": "^1.0.891",
     "prettier": "^3.10.2",
     "roblox-ts": "3.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitepress": "^2.0.0-alpha.21"
   }
 }

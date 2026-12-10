@@ -4,35 +4,18 @@ declare namespace Hue {
         type Options<T> = {
             name?: string;
 
-            equals?: (previous: T, current: T) => boolean;
+            equals?: (current: T, previous: T) => boolean;
             unobserved?: () => void;
         };
+
         type Setter<T> = (newValue: T | ((previous: T) => T)) => void;
         type Getter<T> = () => T;
     }
 
-    namespace Memo {
-        type Options<T> = {
-            name?: string;
-
-            equals?: (previous: T, currnet: T) => boolean;
-            unobserved?: () => void;
-        };
-    }
-
+    type Node = import("./graph").Node;
     type Scope = import("./graph").Scope;
     namespace Scope {
         type Cleanup = () => void;
-    }
-
-    type Context<T> = (props: Hue.Context.Props<T>) => Hue.Instance.Allowed[] | undefined;
-    namespace Context {
-        type Props<T> = {
-            value: T;
-            children?: Array<Signal.Getter<Hue.Instance.Allowed>>;
-        };
-        type Value = { value: unknown };
-        type Key = Hue.Context<never>;
     }
 
     namespace Instance {

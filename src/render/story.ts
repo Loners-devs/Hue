@@ -51,7 +51,7 @@ export default function story<C extends ReturnControls>(options: StoryOptions<C>
                 return signal;
             });
 
-            Graph.onCleanup(
+            Graph.cleanup(
                 props.subscribe((values) => {
                     UpdateControlStates(controls, props.converted, values, (signal: ControlSignal<unknown>, value: unknown) => {
                         // UI Labs sends the full snapshot, including untouched controls.

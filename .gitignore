@@ -16,6 +16,8 @@ out-tests/
 build/
 release.rbxlx
 release.rbxl
+docs/config/.vitepress/cache/
+docs/config/.vitepress/dist/
 
 # Temporary artifacts
 *.tmp

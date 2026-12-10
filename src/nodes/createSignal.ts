@@ -1,17 +1,19 @@
 // Internal
 import Graph from "../graph";
 
+function calculate<T>(node: Hue.Node, value: T | (() => T)) {
+    if (typeIs(value, "function")) {
+        return Graph.run(node, value);
+    }
+
+    return value;
+}
+
 export default function createSignal<T>(initialValue: T | (() => T), options?: Hue.Signal.Options<T>): Hue.Signal<T> {
     const node = Graph.node("createSignal", options?.name);
 
-    const isDerived = typeIs(initialValue, "function");
-
-    let value: T;
-    if (isDerived) {
-        value = Graph.run(node, initialValue);
-
-        Graph.onCleanup(() => Graph.dispose(node));
-    } else value = initialValue;
+    const derived = typeIs(initialValue, "function");
+    let value = calculate(node, initialValue);
 
     let pendingValue = value;
     let pending = false;
@@ -19,34 +21,33 @@ export default function createSignal<T>(initialValue: T | (() => T), options?: H
     function flush() {
         if (node.disposed) return;
 
-        let result: T;
-
+        let result;
         if (pending) {
             result = pendingValue;
             pending = false;
-        } else if (isDerived) {
-            result = Graph.run(node, initialValue);
-        } else {
-            return;
-        }
+        } else if (derived) {
+            result = calculate(node, initialValue);
+        } else return;
 
         if (result === value) return;
 
         value = result;
-        Graph.notify(node);
+        Graph.ping(node);
     }
 
     function getter(): T {
-        Graph.track(node);
+        if (!node.disposed) {
+            Graph.bind(node);
+        }
 
         return value;
     }
+    function setter(newValue: T | ((previous: T) => T)) {
+        if (node.disposed) return;
 
-    function setter(newValue: T | ((previous: T) => T)): void {
-        let previous = pending ? pendingValue : value;
-        let result = typeIs(newValue, "function") ? newValue(previous) : newValue;
-
-        if (options?.equals && options?.equals(previous, result)) return;
+        const previous = pending ? pendingValue : value;
+        const result = typeIs(newValue, "function") ? newValue(previous) : newValue;
+        if (options?.equals && options?.equals(result, previous)) return;
         else if (result === previous) return;
 
         pendingValue = result;
@@ -57,6 +58,10 @@ export default function createSignal<T>(initialValue: T | (() => T), options?: H
 
     node.flush = flush;
     node.unobserved = options?.unobserved;
+
+    if (Graph.currentScope) {
+        Graph.cleanup(() => Graph.dispose(node));
+    }
 
     return $tuple(getter, setter);
 }

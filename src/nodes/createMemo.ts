@@ -1,31 +1,26 @@
 // Internal
 import Graph from "../graph";
 
-export default function createMemo<T>(callback: () => T, options?: Hue.Memo.Options<T>) {
-    const node = Graph.node("createMemo", options?.name);
+export default function createMemo<T>(compute: () => T) {
+    const node = Graph.node("createMemo");
 
-    let value: T;
+    let value = Graph.run(node, compute);
 
     function flush() {
         if (node.disposed) return;
 
-        const result = Graph.run(node, callback);
-        if (options?.equals && options.equals(value, result)) return;
-        else if (value === result) return;
+        const result = Graph.run(node, compute);
+        if (result === value) return;
 
         value = result;
-
-        Graph.notify(node);
+        Graph.ping(node);
     }
 
-    Graph.onCleanup(() => Graph.dispose(node));
-
     node.flush = flush;
-    node.unobserved = options?.unobserved;
-    flush();
+    Graph.cleanup(() => Graph.dispose(node));
 
     return () => {
-        Graph.track(node);
+        Graph.bind(node);
 
         return value;
     };
