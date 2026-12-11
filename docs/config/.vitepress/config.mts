@@ -1,26 +1,12 @@
 import { defineConfig } from "vitepress";
 
-const icons: Record<string, string>[] = [
-    { rel: "icon", href: "/Hue/favicon.ico?v=2", sizes: "16x16 32x32 48x48 64x64" },
-    { rel: "icon", href: "/Hue/hue.svg?v=2", type: "image/svg+xml", sizes: "any" },
-    { rel: "apple-touch-icon", href: "/Hue/apple-touch-icon.png", sizes: "180x180" },
-];
-
 export default defineConfig({
     base: "/Hue/",
     srcDir: "../markdown",
     title: "Hue",
     description: "A reactive UI library for Roblox, written in roblox-ts.",
     cleanUrls: true,
-    head: icons.map((attrs) => ["link", attrs]),
-    vite: {
-        plugins: [{
-            name: "hue-dev-favicon",
-            apply: "serve",
-            // VitePress normally adds head entries after the dev page loads.
-            transformIndexHtml: () => icons.map((attrs) => ({ tag: "link", attrs })),
-        }],
-    },
+    head: [["link", { rel: "icon", href: "/Hue/favicon.svg" }]],
     themeConfig: {
         logo: "/hue.svg",
         search: { provider: "local" },
