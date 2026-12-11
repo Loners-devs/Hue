@@ -14,9 +14,10 @@ import mount from "./render/mount";
 import root from "./render/root";
 
 const flush = () => Graph.flush();
+const untrack = <T>(accessor: Hue.Accessor<T>) => Graph.untrack(accessor);
 const onCleanup = (callback: Hue.Scope.Cleanup) => Graph.onCleanup(callback);
 
-export { flush, onCleanup };
+export { flush, untrack, onCleanup };
 export { create, mount, story, root, createSignal, createEffect, createMemo };
 
 const runtime = {
@@ -25,6 +26,7 @@ const runtime = {
     story,
 
     flush,
+    untrack,
     onCleanup,
 
     root,
