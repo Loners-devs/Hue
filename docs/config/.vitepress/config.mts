@@ -6,13 +6,14 @@ export default defineConfig({
     title: "Hue",
     description: "A reactive UI library for Roblox, written in roblox-ts.",
     cleanUrls: true,
+    head: [["link", { rel: "icon", type: "image/svg+xml", href: "/Hue/hue.svg" }]],
     themeConfig: {
+        logo: "/hue.svg",
         search: { provider: "local" },
         nav: [
             { text: "Learn", link: "/getting-started" },
             { text: "Reference", link: "/reference/" },
             { text: "API", link: "/api/" },
-            { text: "GitHub", link: "https://github.com/Loner1536/Hue" },
         ],
         sidebar: {
             "/getting-started": [

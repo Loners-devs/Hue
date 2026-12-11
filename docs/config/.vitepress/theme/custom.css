@@ -1,0 +1,80 @@
+.VPHome {
+    max-width: 72rem;
+    margin: 0 auto 2rem;
+}
+
+.VPHome .VPHero {
+    padding-block: calc(var(--vp-nav-height) + clamp(2rem, 4vw, 3.5rem)) clamp(2rem, 4vw, 3rem);
+}
+
+.VPHome .VPHero .main {
+    text-align: center;
+}
+
+.VPHome .VPHero .heading {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+}
+
+.VPHome .VPHero .name,
+.VPHome .VPHero .text {
+    font-size: clamp(1.75rem, 4.2vw, 2.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.VPHome .VPHero .tagline {
+    margin-inline: auto;
+    max-width: 32rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    font-weight: 400;
+    text-wrap: pretty;
+}
+
+.VPHome .VPHero .actions {
+    justify-content: center;
+    padding-top: 1.375rem;
+}
+
+.VPHome .VPHero .name {
+    margin-bottom: 0.2em;
+}
+
+.VPHome .VPHero .heading::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 78%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(14rem, 27vw, 20rem);
+    aspect-ratio: 1;
+    background: url("/hue.svg") center / contain no-repeat;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.VPHome .VPFeature .box {
+    padding: 1.125rem 1.25rem;
+}
+
+.VPHome .VPFeature .title::after {
+    content: "→";
+    float: right;
+    color: var(--vp-c-brand-1);
+}
+
+.VPHome .VPFeature .details {
+    padding-top: 0.25rem;
+    line-height: 1.5;
+}
+
+.VPHome .VPHomeContent p {
+    margin: 1.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--vp-c-text-2);
+}

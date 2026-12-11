@@ -4,36 +4,25 @@ title: Hue
 titleTemplate: A reactive UI library for Roblox
 hero:
   name: Hue
-  text: Reactive interfaces for Roblox
-  tagline: Build Roblox UI with signals, typed JSX, and fine-grained updates inspired by SolidJS 2.0.
+  text: Reactive UI for Roblox
+  tagline: Build interfaces in roblox-ts with typed JSX and signals that update individual Roblox properties.
   actions:
     - theme: brand
       text: Get started
       link: /getting-started
     - theme: alt
-      text: API
+      text: API reference
       link: /api/
 features:
-  - title: Fine-grained reactivity
-    details: Signals, memos, and effects update the values that depend on them.
-  - title: Roblox Instances
-    details: Build GuiObjects with typed JSX tags and reactive properties.
+  - title: Reactivity
+    details: Learn how signals, memos, and effects work together.
+    link: /reactivity
+  - title: Building UI
+    details: Bind properties and handle Roblox events with JSX.
+    link: /building-ui
   - title: Ownership and cleanup
-    details: Share signals across views and dispose subscriptions when a view closes.
+    details: Share state across views and dispose subscriptions.
+    link: /reactivity#ownership-and-cleanup
 ---
 
-## Project status
-
-Hue is an early-stage package. Its public API and behavior may change as development continues. Expect rough edges and avoid relying on it for production experiences yet.
-
-Start with [Quick start](/getting-started) to add Hue to a roblox-ts game and mount your first view.
-
-## Where to start
-
-If you are new to Hue, begin with [Quick start](/getting-started), then read [Reactivity](/reactivity) and [Building UI](/building-ui). These guides introduce the package's core primitives and show how to use them in your game.
-
-If you already know the basics and need a function signature, go to the [API](/api/). For copyable patterns, use the [Reference examples](/reference/).
-
-## How these docs are organized
-
-The **Learn** section explains concepts and common UI workflows. **API** lists the package's methods and types. **Reference** collects practical examples. These docs follow the current Hue source. Published versions may differ.
+**Experimental** · Hue’s API may change. These docs follow the latest source and may differ from the published package.

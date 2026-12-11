@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="602 123 568 548" role="img" aria-label="Hue">
+  <defs>
+    <linearGradient id="left" x1="0" y1="1" x2=".6" y2="0">
+      <stop stop-color="#6888fa"/>
+      <stop offset="1" stop-color="#3452aa"/>
+    </linearGradient>
+    <linearGradient id="right" x1=".6" y1="0" x2=".4" y2="1">
+      <stop stop-color="#4763c7"/>
+      <stop offset="1" stop-color="#324b9e"/>
+    </linearGradient>
+    <linearGradient id="curl" x1=".4" y1="0" x2=".6" y2="1">
+      <stop stop-color="#4261bf"/>
+      <stop offset="1" stop-color="#7395ff"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1=".2" x2="1" y2=".8">
+      <stop stop-color="#94aaff"/>
+      <stop offset=".55" stop-color="#6889fa"/>
+      <stop offset="1" stop-color="#5274db"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dy="15" result="blur"/>
+      <feFlood flood-color="#102253" flood-opacity=".28"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path fill="url(#left)" d="M640 602 708 344 820 374 770 568Z"/>
+    <path fill="url(#right)" d="M1000 193 1133 154 1044 486 918 497Z"/>
+    <path fill="url(#curl)" d="M922 485C937 464 1008 478 1037 439L1068 406C1044 510 1046 557 992 584 963 598 927 608 886 617Z"/>
+    <path fill="url(#front)" d="M878 153 821 346C879 333 951 319 980 318 1041 315 1083 350 1070 403L1054 471C1051 428 1019 412 963 418 894 426 837 440 800 442 722 446 675 401 695 326L733 208Q739 184 760 180Z"/>
+  </g>
+</svg>
