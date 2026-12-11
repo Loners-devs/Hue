@@ -1,12 +1,22 @@
 import { defineConfig } from "vitepress";
 
+const favicon = { rel: "icon", href: "/Hue/favicon.ico" };
+
 export default defineConfig({
     base: "/Hue/",
     srcDir: "../markdown",
     title: "Hue",
     description: "A reactive UI library for Roblox, written in roblox-ts.",
     cleanUrls: true,
-    head: [["link", { rel: "icon", type: "image/svg+xml", href: "/Hue/hue.svg" }]],
+    head: [["link", favicon]],
+    vite: {
+        plugins: [{
+            name: "hue-dev-favicon",
+            apply: "serve",
+            // VitePress normally adds head entries after the dev page loads.
+            transformIndexHtml: () => [{ tag: "link", attrs: favicon, injectTo: "head" }],
+        }],
+    },
     themeConfig: {
         logo: "/hue.svg",
         search: { provider: "local" },
