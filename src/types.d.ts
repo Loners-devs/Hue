@@ -1,4 +1,7 @@
 declare namespace Hue {
+    type Accessor<T> = () => T;
+    type MaybeAccessor<T> = T | Hue.Accessor<T>;
+
     type Signal<T> = LuaTuple<[Hue.Signal.Getter<T>, Hue.Signal.Setter<T>]>;
     namespace Signal {
         type Options<T> = {
@@ -9,7 +12,7 @@ declare namespace Hue {
         };
 
         type Setter<T> = (newValue: T | ((previous: T) => T)) => void;
-        type Getter<T> = () => T;
+        type Getter<T> = Hue.Accessor<T>;
     }
 
     type Node = import("./graph").Node;
@@ -29,12 +32,11 @@ declare namespace Hue {
         type Tag = keyof ClassByTag;
         type Name = ExtractKeys<CreatableInstances, Allowed>;
 
-        type MaybeSignal<T> = T | Signal.Getter<T>;
         type Events<I extends Instance> = {
             [K in InstanceEventNames<I>]?: I[K] extends RBXScriptSignal<infer Handler> ? Handler : never;
         };
 
-        type PropsFor<P> = { [K in keyof P]?: MaybeSignal<P[K]> };
+        type PropsFor<P> = { [K in keyof P]?: Hue.MaybeAccessor<P[K]> };
         type Properties<T extends Name> = PropsFor<WritableInstanceProperties<CreatableInstances[T]>> & Events<CreatableInstances[T]>;
         type ParentProps<T extends Name> = Properties<T> & {
             children?: Child;

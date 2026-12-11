@@ -88,8 +88,11 @@ class NodeGraph {
         }
     }
 
-    public run<T>(node: Node, callback: () => T) {
+    public run<T>(node: Node, callback: Hue.Accessor<T>) {
         const previous = this.currentNode;
+
+        this.unlink(node);
+        node.dependencies.clear();
 
         this.currentNode = node;
         const result = callback();
@@ -98,20 +101,35 @@ class NodeGraph {
         return result;
     }
 
-    public ping(node: Node) {
+    public notify(node: Node) {
         if (node.disposed) return;
 
         for (const subscriber of node.subscribers) {
             this.queue(subscriber);
         }
     }
-
-    public bind(node: Node) {
+    public track(node: Node) {
         const currentNode = this.currentNode;
         if (node.disposed || !currentNode) return;
 
         node.subscribers.add(currentNode);
         currentNode.dependencies.add(node);
+    }
+    public untrack<T>(accessor: Hue.Accessor<T>) {
+        const previous = this.currentNode;
+
+        this.currentNode = undefined;
+        const result = accessor();
+        this.currentNode = previous;
+
+        return result;
+    }
+
+    public unlink(node: Node) {
+        for (const dependency of node.dependencies) {
+            dependency.subscribers.delete(node);
+        }
+        node.dependencies.clear();
     }
 
     // Universal

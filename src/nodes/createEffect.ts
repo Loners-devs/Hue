@@ -1,7 +1,7 @@
 // Internal
 import Graph from "../graph";
 
-export default function createEffect<T>(read: () => T, compute: (current: T, previous: T) => void | Hue.Scope.Cleanup) {
+export default function createEffect<T>(read: Hue.Accessor<T>, compute: (current: T, previous: T) => void | Hue.Scope.Cleanup) {
     const node = Graph.node("createEffect");
 
     let cleanup: Hue.Scope.Cleanup | void;
@@ -14,7 +14,7 @@ export default function createEffect<T>(read: () => T, compute: (current: T, pre
         cleanup?.();
 
         const result = compute(value, previous);
-        if (result) result?.();
+        if (result) cleanup = result;
         else cleanup = undefined;
 
         previous = value;

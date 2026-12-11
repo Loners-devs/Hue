@@ -1,7 +1,7 @@
 // Internal
 import Graph from "../graph";
 
-function calculate<T>(node: Hue.Node, value: T | (() => T)) {
+function calculate<T>(node: Hue.Node, value: Hue.MaybeAccessor<T>) {
     if (typeIs(value, "function")) {
         return Graph.run(node, value);
     }
@@ -9,7 +9,7 @@ function calculate<T>(node: Hue.Node, value: T | (() => T)) {
     return value;
 }
 
-export default function createSignal<T>(initialValue: T | (() => T), options?: Hue.Signal.Options<T>): Hue.Signal<T> {
+export default function createSignal<T>(initialValue: Hue.MaybeAccessor<T>, options?: Hue.Signal.Options<T>): Hue.Signal<T> {
     const node = Graph.node("createSignal", options?.name);
 
     const derived = typeIs(initialValue, "function");
@@ -32,12 +32,12 @@ export default function createSignal<T>(initialValue: T | (() => T), options?: H
         if (result === value) return;
 
         value = result;
-        Graph.ping(node);
+        Graph.notify(node);
     }
 
     function getter(): T {
         if (!node.disposed) {
-            Graph.bind(node);
+            Graph.track(node);
         }
 
         return value;
