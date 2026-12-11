@@ -1,8 +1,8 @@
 export class Scope {
     constructor(public parent?: Scope) {}
 
-    public readonly cleanups: Hue.Scope.Cleanup[] = [];
-    public readonly children: Scope[] = [];
+    public readonly cleanups = new Set<Hue.Scope.Cleanup>();
+    public readonly children = new Set<Scope>();
 
     public disposed = false;
 }
@@ -68,7 +68,7 @@ class NodeGraph {
         const scope = this.currentScope;
         if (!scope || scope.disposed) return;
 
-        scope.cleanups.push(callback);
+        scope.cleanups.add(callback);
     }
 
     // Node
@@ -89,10 +89,9 @@ class NodeGraph {
     }
 
     public run<T>(node: Node, callback: Hue.Accessor<T>) {
-        const previous = this.currentNode;
-
         this.unlink(node);
-        node.dependencies.clear();
+
+        const previous = this.currentNode;
 
         this.currentNode = node;
         const result = callback();
@@ -138,9 +137,24 @@ class NodeGraph {
         target.disposed = true;
 
         if (target instanceof Scope) {
-            // Scope
+            for (const cleanups of target.cleanups) {
+                cleanups();
+            }
+            target.cleanups.clear();
+
+            target.parent?.children.delete(target);
+            target.parent = undefined;
+
+            for (const child of target.children) {
+                this.dispose(child);
+            }
         } else {
-            // Node
+            this.unlink(target);
+
+            for (const subscriber of target.subscribers) {
+                subscriber.dependencies.delete(target);
+            }
+            target.subscribers.clear();
         }
     }
 }

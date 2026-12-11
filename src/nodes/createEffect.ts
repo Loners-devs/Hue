@@ -20,7 +20,11 @@ export default function createEffect<T>(read: Hue.Accessor<T>, compute: (current
         previous = value;
     }
 
-    Graph.onCleanup(() => Graph.dispose(node));
+    Graph.onCleanup(() => {
+        cleanup?.();
+
+        Graph.dispose(node);
+    });
 
     node.flush = flush;
     flush();

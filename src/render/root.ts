@@ -6,7 +6,7 @@ export default function root(setup: () => void): Hue.Scope.Cleanup {
     const previous = Graph.currentScope;
 
     scope.parent = previous;
-    previous?.children.push(scope);
+    previous?.children.add(scope);
 
     Graph.currentScope = scope;
     const [ok, message] = pcall(setup);
