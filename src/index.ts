@@ -15,9 +15,12 @@ import root from "./render/root";
 
 const flush = () => Graph.flush();
 const untrack = <T>(accessor: Hue.Accessor<T>) => Graph.untrack(accessor);
-const onCleanup = (callback: Hue.Scope.Cleanup) => Graph.onCleanup(callback);
 
-export { flush, untrack, onCleanup };
+const getScope = () => Graph.getScope();
+const onCleanup = (callback: Hue.Scope.Cleanup) => Graph.onCleanup(callback);
+const runWithOwner = <T>(scope: Hue.Scope, callback: () => T) => Graph.runWithOwner(scope, callback);
+
+export { flush, untrack, getScope, onCleanup, runWithOwner };
 export { create, mount, story, root, createSignal, createEffect, createMemo };
 
 const runtime = {
@@ -27,7 +30,10 @@ const runtime = {
 
     flush,
     untrack,
+
+    getScope,
     onCleanup,
+    runWithOwner,
 
     root,
     createSignal,

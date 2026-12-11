@@ -71,6 +71,22 @@ class NodeGraph {
         scope.cleanups.add(callback);
     }
 
+    public getScope() {
+        return this.currentScope;
+    }
+    public runWithOwner<T>(scope: Scope, accessor: Hue.Accessor<T>) {
+        if (scope.disposed) return;
+
+        const previous = this.currentScope;
+
+        this.currentScope = scope;
+        const [success, result] = pcall(() => this.untrack(accessor));
+        this.currentScope = previous;
+
+        assert(success, `${result}`);
+        return result;
+    }
+
     // Node
     public node(category: string, name?: string) {
         return new Node(category, name);
@@ -88,15 +104,16 @@ class NodeGraph {
         }
     }
 
-    public run<T>(node: Node, callback: Hue.Accessor<T>) {
+    public run<T>(node: Node, accessor: Hue.Accessor<T>) {
         this.unlink(node);
 
         const previous = this.currentNode;
 
         this.currentNode = node;
-        const result = callback();
+        const [success, result] = pcall(accessor);
         this.currentNode = previous;
 
+        assert(success, `${result}`);
         return result;
     }
 
@@ -118,9 +135,10 @@ class NodeGraph {
         const previous = this.currentNode;
 
         this.currentNode = undefined;
-        const result = accessor();
+        const [success, result] = pcall(accessor);
         this.currentNode = previous;
 
+        assert(success, `${result}`);
         return result;
     }
 
