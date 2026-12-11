@@ -1,3 +1,5 @@
+import { diagnostic } from "./diagnostics";
+
 export class Scope {
     constructor(public parent?: Scope) {}
 
@@ -25,7 +27,7 @@ class Node {
 }
 
 class NodeGraph {
-    private settled = new Array<{ parent: Scope; callback: () => void | Hue.Scope.Cleanup }>();
+    private settled = new Array<{ scope: Scope; callback: () => void | Hue.Scope.Cleanup }>();
     private pending = new Array<Node>();
     private flushing = false;
 
@@ -71,10 +73,10 @@ class NodeGraph {
         this.settled = [];
 
         for (const settled of settledSnapshot) {
-            if (settled.parent.disposed || !settled.callback) continue;
+            if (settled.scope.disposed || !settled.callback) continue;
 
-            const cleanup = this.runWithOwner(settled.parent, settled.callback);
-            if (cleanup) settled.parent.cleanups.add(cleanup);
+            const cleanup = this.runWithOwner(settled.scope, settled.callback);
+            if (cleanup) settled.scope.cleanups.add(cleanup);
         }
     }
 
@@ -83,16 +85,23 @@ class NodeGraph {
         return new Scope(parent);
     }
     public onSettled(callback: () => void | Hue.Scope.Cleanup) {
-        if (!this.currentScope) return;
+        const scope = this.currentScope;
+        if (!scope) {
+            warn(diagnostic("onSettled", "No active scope. This callback will never run."));
+            return;
+        }
 
         this.schedule();
 
-        return this.settled.push({ parent: this.currentScope, callback });
+        return this.settled.push({ scope, callback });
     }
 
     public onCleanup(callback: Hue.Scope.Cleanup) {
         const scope = this.currentScope;
-        if (!scope || scope.disposed) return;
+        if (!scope || scope.disposed) {
+            warn(diagnostic("onCleanup", "No active scope. This cleanup will never run"));
+            return;
+        }
 
         scope.cleanups.add(callback);
     }
@@ -101,7 +110,10 @@ class NodeGraph {
         return this.currentScope;
     }
     public runWithOwner<T>(scope: Scope, accessor: Hue.Accessor<T>) {
-        if (scope.disposed) return;
+        if (scope.disposed) {
+            warn(diagnostic("runWithOwner", "cannot execute a callback under a disposed owner."));
+            return;
+        }
 
         const previous = this.currentScope;
 

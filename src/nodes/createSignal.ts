@@ -1,4 +1,5 @@
 // Internal
+import { diagnostic } from "../diagnostics";
 import Graph from "../graph";
 
 function calculate<T>(node: Hue.Node, value: Hue.MaybeAccessor<T>) {
@@ -43,7 +44,10 @@ export default function createSignal<T>(initialValue: Hue.MaybeAccessor<T>, opti
         return value;
     }
     function setter(newValue: T | ((previous: T) => T)) {
-        if (node.disposed) return;
+        if (node.disposed) {
+            warn(diagnostic(node, "cannot update a disposed signal."));
+            return;
+        }
 
         const previous = pending ? pendingValue : value;
         const result = typeIs(newValue, "function") ? newValue(previous) : newValue;

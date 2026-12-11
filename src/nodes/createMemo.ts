@@ -1,7 +1,8 @@
 // Internal
+import { diagnostic } from "../diagnostics";
 import Graph from "../graph";
 
-export default function createMemo<T>(compute: Hue.Accessor<T>) {
+export default function createMemo<T>(compute: Hue.Accessor<T>): Hue.Accessor<T> {
     const node = Graph.node("createMemo");
 
     let value = Graph.run(node, compute);
@@ -20,7 +21,8 @@ export default function createMemo<T>(compute: Hue.Accessor<T>) {
     Graph.onCleanup(() => Graph.dispose(node));
 
     return () => {
-        Graph.track(node);
+        if (node.disposed) warn(diagnostic(node, "This memo has been disposed and may return a stale value"));
+        else Graph.track(node);
 
         return value;
     };
