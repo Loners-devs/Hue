@@ -40,16 +40,12 @@ Returns a `Hue.Scope.Cleanup` function for the mount scope.
 ## Examples
 
 ```ts
-const dispose = Hue.mount(() => button, screen);
+const dispose = Hue.mount(() => Hue.create("textButton")({ Text: "Play" }), screen);
 ```
 
 ## Caveats
 
-The callback must return one Instance assignable to `GuiBase2d`; returning an array or a non-GUI Instance triggers an assertion. Scope disposal is incomplete in the current graph implementation.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
+Return one `GuiBase2d` Instance. Wrap sibling elements in a frame. Disposal destroys the returned view and its descendants, leaving the target intact. Build reactive properties inside the callback so the mount owns their effects.
 
 ## Learn more
 

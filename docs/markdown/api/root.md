@@ -50,11 +50,7 @@ dispose();
 
 ## Caveats
 
-Scope disposal is incomplete in the current graph implementation. The returned function marks its scope disposed, but registered cleanups and child scopes are not yet processed.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
+Disposal runs registered cleanups, then disposes child scopes. Calling the disposer again has no effect. If setup throws, Hue restores the previous owner, disposes the new scope, and propagates the error.
 
 ## Learn more
 

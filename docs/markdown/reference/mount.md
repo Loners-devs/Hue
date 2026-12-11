@@ -6,9 +6,7 @@ Create a `ScreenGui`, build a Hue view, and parent the view to that screen.
 
 ## Example
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 import { Players } from "@rbxts/services";
 
@@ -30,14 +28,7 @@ const dispose = Hue.mount(() => {
 }, screen);
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
-The button's `Text` property reads the `count` signal through a getter, so Hue updates it after each click. `Activated` is a Roblox event callback. The returned `dispose` value is the cleanup handle for the mount scope; disposal remains experimental as described in the [`mount` API](/api/mount).
+The button's `Text` property reads the `count` signal through a getter, so Hue updates it after each click. `Activated` is a Roblox event callback. The returned `dispose` value is the cleanup handle for the mount scope. Call `dispose()` to remove the button and stop its bindings. The screen remains available.
 
 ## See also
 

@@ -8,13 +8,13 @@ The JSX factory on the default `Hue` object. The roblox-ts JSX transform calls i
 import Hue from "@rbxts/hue";
 ```
 
-`jsx` is available as `Hue.jsx`. It is not a named module export.
+The compiler uses `Hue.jsx` at runtime. Use JSX syntax in TypeScript because the public object type omits this helper.
 
 ## Type signatures
 
 ```ts
 function jsx(
-    tag: typeof Hue.Fragment,
+    tag: typeof Fragment,
     props: undefined,
     ...children: Hue.Instance.Child[]
 ): Hue.Instance.Child[];
@@ -61,10 +61,6 @@ const view = (
     </frame>
 );
 ```
-
-## Luau equivalent
-
-The Luau wrapper and its element-construction API are planned. See [Luau API (planned)](/api/luau).
 
 ## Learn more
 

@@ -5,7 +5,7 @@ titleTemplate: A reactive UI library for Roblox
 hero:
   name: Hue
   text: Reactive interfaces for Roblox
-  tagline: A small, experimental UI library written in roblox-ts and inspired by SolidJS.
+  tagline: Build Roblox UI with signals, typed JSX, and fine-grained updates inspired by SolidJS 2.0.
   actions:
     - theme: brand
       text: Get started
@@ -18,8 +18,8 @@ features:
     details: Signals, memos, and effects update the values that depend on them.
   - title: Roblox Instances
     details: Build GuiObjects with typed JSX tags and reactive properties.
-  - title: Small surface area
-    details: A compact set of primitives for experimenting with reactive UI.
+  - title: Ownership and cleanup
+    details: Share signals across views and dispose subscriptions when a view closes.
 ---
 
 ## Project status
@@ -36,4 +36,4 @@ If you already know the basics and need a function signature, go to the [API](/a
 
 ## How these docs are organized
 
-The **Learn** section explains concepts and common UI workflows. **API** lists the package's methods and types. **Reference** collects practical examples. All sections describe the published package; features that are not documented should be treated as unavailable or subject to change.
+The **Learn** section explains concepts and common UI workflows. **API** lists the package's methods and types. **Reference** collects practical examples. These docs follow the current Hue source. Published versions may differ.

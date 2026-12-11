@@ -6,9 +6,7 @@ Hue queues dependent computations when a signal changes and also schedules that 
 
 ## Example
 
-::: code-group
-
-```ts [TypeScript]
+```ts
 import Hue from "@rbxts/hue";
 
 const [count, setCount] = Hue.createSignal(0);
@@ -18,13 +16,6 @@ Hue.flush();
 
 print(count());
 ```
-
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
 
 After the flush, `count()` returns the new value and dependent computations have had a chance to run. `flush` does not return a value.
 

@@ -33,7 +33,11 @@ const [count, setCount] = createSignal(0);
 import Hue, { createSignal } from "@rbxts/hue";
 
 const [count, setCount] = createSignal(0);
-const doubled = Hue.createMemo(() => count() * 2);
+const dispose = Hue.root(() => {
+    const doubled = Hue.createMemo(() => count() * 2);
+    print(doubled());
+});
+dispose();
 ```
 
 ## Namespace import
@@ -76,10 +80,15 @@ The method pages document the current roblox-ts package. The planned Luau wrappe
 | [`flush`](./flush) | Process pending reactive updates. |
 | [`jsx`](./jsx) | Create elements for the JSX transform. |
 | [`Fragment`](./fragment) | Group JSX children without creating an Instance. |
+| [`untrack`](/api/untrack) | Read a value without adding a dependency. |
+| [`getScope`](/api/get-scope) | Get the current owner. |
+| [`onCleanup`](/api/on-cleanup) | Register a callback for scope disposal. |
+| [`onSettled`](/api/on-settled) | Run a callback once after pending reactive updates finish. |
+| [`runWithOwner`](/api/run-with-owner) | Run a callback under a captured scope. |
 
 ## Named exports
 
-The named exports are `create`, `mount`, `story`, `root`, `createSignal`, `createMemo`, `createEffect`, and `flush`.
+The named exports are `create`, `mount`, `story`, `root`, `createSignal`, `createMemo`, `createEffect`, `flush`, `untrack`, `getScope`, `onCleanup`, `onSettled`, and `runWithOwner`.
 
 `jsx` and `Fragment` are properties of the default `Hue` object for the JSX transform. They are not named exports. TypeScript UI examples should use JSX; [`create`](./create) remains available as a low-level element factory.
 

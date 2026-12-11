@@ -1,14 +1,6 @@
 # createEffect
 
-Runs a computation immediately and again after its tracked reads change.
-
-## Import
-
-```ts
-import Hue from "@rbxts/hue";
-```
-
-Or import the method directly:
+Synchronize an external resource with a tracked value.
 
 ```ts
 import { createEffect } from "@rbxts/hue";
@@ -18,53 +10,38 @@ import { createEffect } from "@rbxts/hue";
 
 ```ts
 function createEffect<T>(
-    read: () => T,
+    read: Hue.Accessor<T>,
     compute: (current: T, previous: T) => void | Hue.Scope.Cleanup,
 ): void;
 ```
 
-## Parameters
+## Usage
 
-### `read`
+Hue runs both callbacks immediately. Only reads in `read` subscribe this effect. The action receives the new result and the previous result. On the first run, `previous` is `undefined` at runtime despite its declared type.
 
-Returns the value passed to `compute`. Signals read by this function are tracked as effect dependencies.
+On updates, Hue evaluates `read`, runs the previous cleanup, then calls `compute`. Disposing the owner runs the last cleanup and unsubscribes the effect.
 
-### `compute`
-
-Receives the current value from `read` and the value from the previous run. On the initial run, `previous` is `undefined` at runtime.
-
-## Return value
-
-Returns `void`.
-
-## Examples
+## Switch event listeners
 
 ```ts
-const [name, setName] = Hue.createSignal("Hue");
+import Hue from "@rbxts/hue";
 
-Hue.createEffect(
-    () => name(),
-    (current, previous) => print(previous, current),
-);
+const [button, setButton] = Hue.createSignal(new Instance("TextButton"));
+const dispose = Hue.root(() => {
+    Hue.createEffect(button, (current) => {
+        const connection = current.Activated.Connect(() => print("Pressed"));
+        return () => connection.Disconnect();
+    });
+});
 
-setName("Hue UI");
+const first = button();
+setButton(new Instance("TextButton"));
 Hue.flush();
+first.Destroy();
+dispose();
+button().Destroy();
 ```
 
-## Caveats
+Changing the button disconnects the first listener. Disposing the root disconnects the second. The caller owns both buttons.
 
-The signature permits `compute` to return a cleanup function. In the current implementation, a returned function is called immediately after `compute`; it is not retained until the next run or scope disposal.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
-
-## Learn more
-
-- [Effect examples](/reference/create-effect)
-- [Reactivity](/reactivity)
-- [`Hue.Scope.Cleanup`](/api/types#scopes-and-nodes)
-
-## Related types
-
-- [`Hue.Scope.Cleanup`](/api/types#scopes-and-nodes)
+See also [Reactivity](/reactivity) and [`root`](/api/root).

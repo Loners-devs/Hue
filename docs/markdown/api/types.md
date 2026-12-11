@@ -6,6 +6,8 @@ Hue's declarations add the `Hue` namespace and global `JSX` namespace to roblox-
 
 | Type | Meaning |
 | --- | --- |
+| `Hue.Accessor<T>` | A function returning `T`. |
+| `Hue.MaybeAccessor<T>` | A value or an accessor returning it. |
 | `Hue.Signal<T>` | `LuaTuple` containing a getter and setter for `T`. |
 | `Hue.Signal.Getter<T>` | `() => T`, a signal read function. |
 | `Hue.Signal.Setter<T>` | Accepts `T` or `(previous: T) => T`. |
@@ -28,7 +30,6 @@ Hue's declarations add the `Hue` namespace and global `JSX` namespace to roblox-
 | `Hue.Instance.Name` | Creatable Roblox class names assignable to `GuiBase2d`. |
 | `Hue.Instance.Tag` | Lower camel-case tags mapped from `Hue.Instance.Name`. |
 | `Hue.Instance.ClassByTag` | Mapping from a Hue tag to its Roblox class name. |
-| `Hue.Instance.MaybeSignal<T>` | A value of `T` or a getter returning `T`. |
 | `Hue.Instance.Events<I>` | Event callback properties for an Instance type. |
 | `Hue.Instance.PropsFor<P>` | Optional properties whose values may be direct values or signal getters. |
 | `Hue.Instance.Properties<T>` | Writable properties and event callbacks for a creatable GUI class. |
@@ -41,7 +42,7 @@ Hue's declarations add the `Hue` namespace and global `JSX` namespace to roblox-
 | `JSX.Element` | A `Hue.Instance.Allowed` value or an array of allowed children. |
 | `JSX.IntrinsicElements` | Tag-to-props mapping used by TypeScript to type-check JSX tags. |
 
-The default `Hue` object includes `jsx` and `Fragment` for TypeScript JSX. They are not named exports. Configure `jsxFactory` and `jsxFragmentFactory` as `Hue.jsx` and `Hue.Fragment` in `tsconfig.json`.
+The runtime supplies `jsx` and `Fragment` for the JSX transform. Both are omitted from the public TypeScript object type. Configure `jsxFactory` and `jsxFragmentFactory` as `Hue.jsx` and `Hue.Fragment` in `tsconfig.json`.
 
 ## Luau types (planned)
 

@@ -1,6 +1,6 @@
 # Reference
 
-Copyable examples for Hue's public methods. Each page focuses on using one method in a Roblox game project. TypeScript snippets use the default `Hue` import and the project code style; Luau tabs are placeholders for the planned wrapper API.
+Copyable examples for Hue's public methods. Each page focuses on using one method in a Roblox game project. Examples use the default `Hue` import. See [Luau support](/api/luau) for wrapper status.
 
 ## Reactivity
 
@@ -11,6 +11,11 @@ Copyable examples for Hue's public methods. Each page focuses on using one metho
 | [`createEffect`](/reference/create-effect) | Run work when tracked values change. |
 | [`root`](/reference/root) | Group reactive setup in a scope. |
 | [`flush`](/reference/flush) | Process queued updates immediately. |
+| [`untrack`](/reference/untrack) | Read a value without adding a dependency. |
+| [`getScope`](/reference/get-scope) | Get the current owner. |
+| [`onCleanup`](/reference/on-cleanup) | Register a callback for scope disposal. |
+| [`onSettled`](/reference/on-settled) | Run a callback once after pending reactive updates finish. |
+| [`runWithOwner`](/reference/run-with-owner) | Run a callback under a captured scope. |
 
 ## Rendering
 

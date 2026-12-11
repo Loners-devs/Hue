@@ -26,7 +26,7 @@ npm install -D @rbxts/types
 
 ## Mount your first view
 
-In a client script, create a `ScreenGui` and mount a Hue view into it. Use the default `Hue` import as the JSX factory.
+In a client script ending in `.client.tsx`, create a `ScreenGui` and mount a Hue view into it. Use the default `Hue` import as the JSX factory.
 
 Set the JSX options in `tsconfig.json`:
 
@@ -40,9 +40,7 @@ Set the JSX options in `tsconfig.json`:
 }
 ```
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 import { Players } from "@rbxts/services";
 
@@ -51,9 +49,9 @@ const screen = new Instance("ScreenGui");
 screen.Name = "Counter";
 screen.Parent = playerGui;
 
-const dispose = Hue.mount(() => {
-    const [count, setCount] = Hue.createSignal(0);
+const [count, setCount] = Hue.createSignal(0);
 
+const dispose = Hue.mount(() => {
     return (
         <textButton
             Size={new UDim2(0, 180, 0, 44)}
@@ -64,15 +62,8 @@ const dispose = Hue.mount(() => {
 }, screen);
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
+The signal getter supplies the button's `Text`, so Hue updates the property when the count changes. `mount` returns a cleanup function for the mount scope. Disposing a scope runs its registered cleanups and disposes nested scopes.
 
-:::
-
-The signal getter supplies the button's `Text`, so Hue updates the property when the count changes. `mount` returns a cleanup function for the mount scope. Scope disposal is experimental and may not yet release every owned Instance or connection.
-
-The Luau tabs are placeholders for the planned Luau wrapper. They will become working examples once its public API is defined.
+The counter lives outside the mount. Calling `dispose()` destroys the button and disconnects its handler, while `count` keeps its value. Move `createSignal` inside the callback to start each new view at zero. The caller owns `screen` and can destroy it after disposal.
 
 Next, read [Reactivity](/reactivity) to understand signals, derived values, and effects, then [Building UI](/building-ui) for more on creating Roblox interfaces.

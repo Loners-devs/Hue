@@ -4,9 +4,7 @@ Hue's TypeScript renderer uses JSX to create Roblox GUI Instances. Configure `Hu
 
 Use the lower camel-case form of a Roblox GUI class as an intrinsic tag: `frame` creates a `Frame`, and `textLabel` creates a `TextLabel`.
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 
 function Counter() {
@@ -22,22 +20,13 @@ function Counter() {
 }
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
 The button's `Text` property uses a signal getter, so Hue updates it when `count` changes. `Activated` is a Roblox event callback; Hue connects it to the event.
 
 ## Nesting Instances
 
 Use JSX children to create a parent and its descendants together:
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 
 const view = (
@@ -47,22 +36,13 @@ const view = (
 );
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
 Hue parents the `TextLabel` to the `Frame`. The `JSX.IntrinsicElements` type maps each tag to properties and events for its Roblox class.
 
 ## Mounting
 
 Pass a JSX view callback and an optional GUI parent to `Hue.mount`:
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 import { Players } from "@rbxts/services";
 
@@ -73,13 +53,6 @@ screen.Parent = playerGui;
 const dispose = Hue.mount(() => <Counter />, screen);
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
-`mount` returns a cleanup function for the mount scope. Scope disposal is incomplete in the current implementation, so it may not release every owned Instance or event connection yet.
+`mount` returns a cleanup function for the mount scope. Disposing a scope runs its registered cleanups and disposes nested scopes.
 
 Hue also exposes the lower-level `create(tag)` factory. For its signature, see the [`create` API](/api/create). The [`story` API](/api/story) adapts views to UI Labs stories.

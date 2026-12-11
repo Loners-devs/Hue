@@ -18,7 +18,7 @@ const Fragment: {
 };
 ```
 
-`Fragment` is available as `Hue.Fragment` on the default object. It is not a named module export.
+Use fragment syntax in TypeScript. The public object type omits the runtime factory value.
 
 ## Example
 
@@ -34,10 +34,6 @@ const children = (
 ## Return value
 
 The Fragment factory collects the child values into an array. The children can then be passed to a parent GUI Instance.
-
-## Luau equivalent
-
-The Luau wrapper and its child-grouping API are planned. See [Luau API (planned)](/api/luau).
 
 ## Learn more
 

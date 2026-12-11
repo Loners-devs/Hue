@@ -39,13 +39,11 @@ Hue.flush();
 print(count());
 ```
 
+Hue processes queued dependencies before their subscribers, then runs [`onSettled`](./on-settled) callbacks. A nested flush during queue processing returns immediately.
+
 ## Caveats
 
 Hue also schedules queued work with `task.defer`. Call `Hue.flush()` when code needs pending reactive updates to run synchronously, such as immediately after a setter in a test or imperative sequence.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
 
 ## Learn more
 

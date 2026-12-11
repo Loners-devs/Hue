@@ -6,9 +6,7 @@ Configure `jsxFactory` as `Hue.jsx` and `jsxFragmentFactory` as `Hue.Fragment` i
 
 ## Example
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 
 function Greeting(props: { name: string }) {
@@ -21,13 +19,6 @@ const view = (
     </frame>
 );
 ```
-
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau element API and this example will be added when that wrapper is defined.
-```
-
-:::
 
 The JSX expression creates a `Frame`, then creates a `TextLabel` from the component's returned element. Component functions receive ordinary typed props.
 

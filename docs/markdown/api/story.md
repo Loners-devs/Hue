@@ -58,10 +58,6 @@ Returns a UI Labs `FunctionStory` or `GenericStory`, depending on the overload u
 
 `story` depends on the public types from `@rbxts/ui-labs`. The returned view must resolve to a single Roblox GUI Instance.
 
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
-
 ## Learn more
 
 - [Building UI examples](/reference/create)

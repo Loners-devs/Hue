@@ -4,9 +4,7 @@ Use a Fragment when a component needs to return multiple children without adding
 
 ## Example
 
-::: code-group
-
-```tsx [TypeScript]
+```tsx
 import Hue from "@rbxts/hue";
 
 function Labels() {
@@ -24,13 +22,6 @@ const view = (
     </frame>
 );
 ```
-
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau child-grouping API and this example will be added when that wrapper is defined.
-```
-
-:::
 
 The Fragment returns its children as a group; it does not create a Roblox Instance. Configure `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`.
 

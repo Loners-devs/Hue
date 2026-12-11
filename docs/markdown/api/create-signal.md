@@ -49,13 +49,15 @@ setCount((previous) => previous + 1);
 Hue.flush();
 ```
 
+## Ownership
+
+A plain signal can live outside a scope. A signal created inside a root stops accepting writes after disposal. Its getter retains the last committed value. Create function-initialized signals inside a scope so Hue can unsubscribe them from their sources.
+
 ## Caveats
 
+Updaters run immediately against the latest pending value. Reads see the previous committed value until Hue flushes. The optional `equals` check applies to setter writes only. Strict equality still suppresses identical values.
+
 When `initialValue` is a function, setting the signal provides the value for that queued update. After a dependency queues the signal again, a later flush recalculates the initial function unless another setter write is pending.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
 
 ## Learn more
 

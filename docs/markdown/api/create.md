@@ -43,13 +43,13 @@ Returns the created Roblox Instance, typed to the class represented by `tag`.
 TypeScript applications normally use JSX, which is compiled through `Hue.jsx` and calls this factory internally:
 
 ```tsx
-const button = (
+const dispose = Hue.mount(() => (
     <textButton
         Text="Press me"
         Activated={() => print("Pressed")}
         Size={new UDim2(0, 160, 0, 40)}
     />
-);
+), screen);
 ```
 
 ## Caveats
@@ -57,11 +57,7 @@ const button = (
 - Event callbacks are connected to the matching Roblox event.
 - Other function-valued properties are interpreted as reactive getters.
 - Child Instances can be passed using `children` or numeric child entries.
-- Owned event connections and property effects depend on scope cleanup, which is incomplete in the current graph implementation.
-
-## Luau equivalent
-
-Not defined yet. The planned wrapper will have a separate signature and type mapping; see [Luau API (planned)](/api/luau).
+- Create bindings inside a mount or root so disposal disconnects events and stops property effects. A standalone `create` call leaves Instance destruction to the caller.
 
 ## Learn more
 

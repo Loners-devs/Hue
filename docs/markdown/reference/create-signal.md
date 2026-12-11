@@ -6,9 +6,7 @@ The getter is a function because Hue tracks where signal values are read. Call i
 
 ## Example
 
-::: code-group
-
-```ts [TypeScript]
+```ts
 import Hue from "@rbxts/hue";
 
 const [price, setPrice] = Hue.createSignal(100);
@@ -21,13 +19,6 @@ Hue.flush();
 print(price());
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
 `price()` reads the current value. `setPrice(50)` queues a write, and `Hue.flush()` processes it before the final print. In game code, queued writes are also scheduled for a later task by Hue.
 
 To update based on the current value, pass a function to the setter:
@@ -36,7 +27,7 @@ To update based on the current value, pass a function to the setter:
 setPrice((previous) => previous + 10);
 ```
 
-This form uses the latest value when queued writes are processed.
+The updater runs immediately with the latest pending value. This signal lives outside a scope and can be shared across mounts. See [writable derived values](/reactivity#derived-values) for an example with an owner.
 
 ## See also
 

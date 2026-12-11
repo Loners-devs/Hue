@@ -6,9 +6,7 @@ Create signals, memos, and effects inside the callback to associate them with th
 
 ## Example
 
-::: code-group
-
-```ts [TypeScript]
+```ts
 import Hue from "@rbxts/hue";
 
 const dispose = Hue.root(() => {
@@ -26,16 +24,9 @@ const dispose = Hue.root(() => {
 dispose();
 ```
 
-```lua [Luau (planned)]
--- A Hue Luau wrapper is planned.
--- The Luau API and this example will be added when that wrapper is defined.
-```
-
-:::
-
 Here, the effect reads `value()`, so it runs once during setup. The setter then queues another run, and `Hue.flush()` processes it. The returned function is the scope's cleanup handle.
 
-Scope disposal is incomplete in the current graph implementation: registered cleanups and child scopes are not yet processed. Treat cleanup behavior as experimental.
+Disposing a scope runs its registered cleanups and disposes nested scopes.
 
 ## See also
 
