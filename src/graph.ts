@@ -25,6 +25,7 @@ class Node {
 }
 
 class NodeGraph {
+    private settled = new Array<{ parent: Scope; callback: () => void | Hue.Scope.Cleanup }>();
     private pending = new Array<Node>();
     private flushing = false;
 
@@ -32,6 +33,13 @@ class NodeGraph {
     public currentNode?: Node;
 
     // Main
+    public schedule() {
+        if (!this.flushing) {
+            task.defer(() => {
+                this.flush();
+            });
+        }
+    }
     public flush() {
         if (this.flushing) return;
         this.flushing = true;
@@ -58,12 +66,30 @@ class NodeGraph {
 
         this.pending.clear();
         this.flushing = false;
+
+        const settledSnapshot = this.settled;
+        this.settled = [];
+
+        for (const settled of settledSnapshot) {
+            if (settled.parent.disposed || !settled.callback) continue;
+
+            const cleanup = this.runWithOwner(settled.parent, settled.callback);
+            if (cleanup) settled.parent.cleanups.add(cleanup);
+        }
     }
 
     // Scope
     public scope(parent?: Scope) {
         return new Scope(parent);
     }
+    public onSettled(callback: () => void | Hue.Scope.Cleanup) {
+        if (!this.currentScope) return;
+
+        this.schedule();
+
+        return this.settled.push({ parent: this.currentScope, callback });
+    }
+
     public onCleanup(callback: Hue.Scope.Cleanup) {
         const scope = this.currentScope;
         if (!scope || scope.disposed) return;
@@ -96,12 +122,7 @@ class NodeGraph {
 
         node.queued = true;
         this.pending.push(node);
-
-        if (!this.flushing) {
-            task.defer(() => {
-                this.flush();
-            });
-        }
+        this.schedule();
     }
 
     public run<T>(node: Node, accessor: Hue.Accessor<T>) {
