@@ -60,7 +60,7 @@ export default function createSignal<T>(initialValue: T | (() => T), options?: H
     node.unobserved = options?.unobserved;
 
     if (Graph.currentScope) {
-        Graph.cleanup(() => Graph.dispose(node));
+        Graph.onCleanup(() => Graph.dispose(node));
     }
 
     return $tuple(getter, setter);

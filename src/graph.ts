@@ -64,7 +64,7 @@ class NodeGraph {
     public scope(parent?: Scope) {
         return new Scope(parent);
     }
-    public cleanup(callback: Hue.Scope.Cleanup) {
+    public onCleanup(callback: Hue.Scope.Cleanup) {
         const scope = this.currentScope;
         if (!scope || scope.disposed) return;
 

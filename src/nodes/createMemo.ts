@@ -17,7 +17,7 @@ export default function createMemo<T>(compute: () => T) {
     }
 
     node.flush = flush;
-    Graph.cleanup(() => Graph.dispose(node));
+    Graph.onCleanup(() => Graph.dispose(node));
 
     return () => {
         Graph.bind(node);

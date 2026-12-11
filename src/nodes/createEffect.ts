@@ -20,7 +20,7 @@ export default function createEffect<T>(read: () => T, compute: (current: T, pre
         previous = value;
     }
 
-    Graph.cleanup(() => Graph.dispose(node));
+    Graph.onCleanup(() => Graph.dispose(node));
 
     node.flush = flush;
     flush();

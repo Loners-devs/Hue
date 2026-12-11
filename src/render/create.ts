@@ -34,7 +34,7 @@ export default function create<T extends Hue.Instance.Tag>(tag: T) {
 
                 if (typeIs(member, "RBXScriptSignal") && typeIs(value, "function")) {
                     const connection = member.Connect(value);
-                    Graph.cleanup(() => connection.Disconnect());
+                    Graph.onCleanup(() => connection.Disconnect());
 
                     continue;
                 } else {
