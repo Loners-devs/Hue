@@ -10,9 +10,10 @@ export default defineConfig({
     themeConfig: {
         logo: "/hue.svg",
         search: { provider: "local" },
+        outline: { level: [2, 3], label: "On this page" },
         nav: [
             { text: "Learn", link: "/getting-started" },
-            { text: "Reference", link: "/reference/" },
+            { text: "Examples", link: "/reference/" },
             { text: "API", link: "/api/" },
         ],
         sidebar: {
@@ -28,7 +29,7 @@ export default defineConfig({
                     text: "Concepts",
                     items: [
                         { text: "Reactivity", link: "/reactivity" },
-                        { text: "Building UI", link: "/building-ui" },
+                        { text: "Components and JSX", link: "/building-ui" },
                     ],
                 },
             ],
@@ -44,7 +45,7 @@ export default defineConfig({
                     text: "Concepts",
                     items: [
                         { text: "Reactivity", link: "/reactivity" },
-                        { text: "Building UI", link: "/building-ui" },
+                        { text: "Components and JSX", link: "/building-ui" },
                     ],
                 },
             ],
@@ -60,7 +61,7 @@ export default defineConfig({
                     text: "Concepts",
                     items: [
                         { text: "Reactivity", link: "/reactivity" },
-                        { text: "Building UI", link: "/building-ui" },
+                        { text: "Components and JSX", link: "/building-ui" },
                     ],
                 },
             ],
