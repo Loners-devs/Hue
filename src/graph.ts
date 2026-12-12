@@ -88,7 +88,10 @@ class NodeGraph {
         if (target instanceof Scope) parent = target;
         else parent = this.currentScope;
 
-        return new Scope(parent);
+        const scope = new Scope(parent);
+        if (parent) parent.children.add(scope);
+
+        return scope;
     }
     public onSettled(callback: () => void | Hue.Scope.Cleanup) {
         const scope = this.currentScope;
