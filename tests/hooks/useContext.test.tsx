@@ -32,9 +32,7 @@ class Context {
         }
 
         const dispose = Hue.createRoot(() => {
-            <PropsContext value={initialProps}>
-                {() => <Test />}
-            </PropsContext>;
+            <PropsContext value={initialProps}>{() => <Test />}</PropsContext>;
         });
 
         dispose();
