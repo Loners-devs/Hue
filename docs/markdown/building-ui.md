@@ -95,6 +95,6 @@ screen.Parent = playerGui;
 const dispose = Hue.mount(() => <Counter />, screen);
 ```
 
-`mount` returns a cleanup function for the mount scope. Hue resolves the component inside the mount scope. The result must be one root Instance. Disposal destroys that Instance and runs the scope’s cleanups.
+`mount` returns a cleanup function for the mount scope. Hue resolves the component inside the mount scope. The result can contain multiple root Instances. Disposal destroys those Instances and runs the scope’s cleanups.
 
 Hue also exposes the lower-level `create(tag)` factory. For its signature, see the [`create` API](/api/create). The [`story` API](/api/story) adapts views to UI Labs stories.

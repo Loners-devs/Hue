@@ -23,7 +23,7 @@ const view = (
 );
 ```
 
-The fragment returns its children as an array. The frame resolves the component accessor and attaches each label. Mounts and stories still need a single root Instance. Configure `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`.
+The fragment returns its children as an array. The frame resolves the component accessor and attaches each label. Mounts and stories can also return a fragment directly. Configure `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`.
 
 ## See also
 

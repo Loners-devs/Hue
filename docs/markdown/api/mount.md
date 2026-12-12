@@ -45,7 +45,7 @@ const dispose = Hue.mount(() => Hue.create("textButton")({ Text: "Play" }), scre
 
 ## Caveats
 
-The result must resolve to one root Instance. Return an intrinsic element or a component that resolves to one. A fragment or context provider returns an array, so put it inside a frame when mounting it. Disposal destroys the returned view and its descendants, leaving the target intact. Build reactive properties inside the callback so the mount owns their effects.
+You can return an intrinsic element, a component, a fragment, or a context provider. Hue resolves the result and parents each root Instance to the target. Disposal destroys those Instances and their descendants, leaving the target intact. Build reactive properties inside the callback so the mount owns their effects.
 
 ## Learn more
 

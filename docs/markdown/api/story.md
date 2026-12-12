@@ -56,7 +56,7 @@ Returns a UI Labs `FunctionStory` or `GenericStory`, depending on the overload u
 
 ## Caveats
 
-`story` depends on the public types from `@rbxts/ui-labs`. Both overloads use [`mount`](./mount) to resolve component accessors in the story scope. Wrap sibling elements in a frame to supply a single root.
+`story` depends on the public types from `@rbxts/ui-labs`. Both overloads use [`mount`](./mount) to resolve component accessors in the story scope. Return a fragment to mount sibling elements directly into the story target.
 
 ## Learn more
 
