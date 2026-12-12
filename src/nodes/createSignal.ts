@@ -1,5 +1,5 @@
 // Internal
-import { diagnostic } from "../diagnostics";
+import Diagnostic from "../diagnostics";
 import Graph from "../graph";
 
 function calculate<T>(node: Hue.Node, value: Hue.MaybeAccessor<T>) {
@@ -45,7 +45,7 @@ export default function createSignal<T>(initialValue: Hue.MaybeAccessor<T>, opti
     }
     function setter(newValue: T | ((previous: T) => T)) {
         if (node.disposed) {
-            warn(diagnostic(node, "cannot update a disposed signal."));
+            warn(Diagnostic(node, "cannot update a disposed signal."));
             return;
         }
 

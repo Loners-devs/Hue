@@ -1,8 +1,10 @@
-import { diagnostic } from "./diagnostics";
+// Internal
+import Diagnostic from "./diagnostics";
 
 export class Scope {
     constructor(public parent?: Scope) {}
 
+    public readonly contexts = new Map<Hue.Context<any>, unknown>();
     public readonly cleanups = new Set<Hue.Scope.Cleanup>();
     public readonly children = new Set<Scope>();
 
@@ -81,13 +83,17 @@ class NodeGraph {
     }
 
     // Scope
-    public scope(parent?: Scope) {
+    public scope(target?: boolean | Scope) {
+        let parent: Scope | undefined;
+        if (target instanceof Scope) parent = target;
+        else parent = this.currentScope;
+
         return new Scope(parent);
     }
     public onSettled(callback: () => void | Hue.Scope.Cleanup) {
         const scope = this.currentScope;
         if (!scope) {
-            warn(diagnostic("onSettled", "No active scope. This callback will never run."));
+            warn(Diagnostic("onSettled", "No active scope. This callback will never run."));
             return;
         }
 
@@ -99,7 +105,7 @@ class NodeGraph {
     public onCleanup(callback: Hue.Scope.Cleanup) {
         const scope = this.currentScope;
         if (!scope || scope.disposed) {
-            warn(diagnostic("onCleanup", "No active scope. This cleanup will never run"));
+            warn(Diagnostic("onCleanup", "No active scope. This cleanup will never run"));
             return;
         }
 
@@ -111,7 +117,7 @@ class NodeGraph {
     }
     public runWithOwner<T>(scope: Scope, accessor: Hue.Accessor<T>) {
         if (scope.disposed) {
-            warn(diagnostic("runWithOwner", "cannot execute a callback under a disposed owner."));
+            warn(Diagnostic("runWithOwner", "cannot execute a callback under a disposed owner."));
             return;
         }
 

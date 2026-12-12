@@ -26,16 +26,11 @@ type StoryProps<C extends ReturnControls> = IntrinsicProps &
     };
 type ControlledBuild<C extends ReturnControls> = (props: StoryProps<C>) => JSX.Element;
 
-function resolveView(view: JSX.Element): Hue.Instance.Allowed {
-    assert(typeIs(view, "Instance"), "A Hue story must return a single Instance");
-    return view;
-}
-
 export default function story(build: Build): FunctionStory;
 export default function story<C extends ReturnControls>(options: StoryOptions<C>, build: ControlledBuild<C>): GenericStory<StoryOptions<C>>;
 export default function story<C extends ReturnControls>(options: StoryOptions<C> | Build, build?: ControlledBuild<C>): FunctionStory | GenericStory<StoryOptions<C>> {
     if (typeIs(options, "function")) {
-        return (target: Frame) => mount(() => resolveView(options(target)), target);
+        return (target: Frame) => mount(() => options(target), target);
     }
 
     assert(build !== undefined, "A controlled story needs a build function");
@@ -63,7 +58,7 @@ export default function story<C extends ReturnControls>(options: StoryOptions<C>
                 }),
             );
 
-            return resolveView(build({ ...props, controls }));
+            return build({ ...props, controls });
         }, props.target);
     });
 }

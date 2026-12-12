@@ -9,8 +9,11 @@ function attachChildren(parent: Instance, child: Hue.Instance.Child): void {
 
     if (typeIs(child, "Instance")) {
         child.Parent = parent;
+    } else if (typeIs(child, "function")) {
+        attachChildren(parent, child());
     } else {
-        for (const entry of child) attachChildren(parent, entry);
+        const entries: readonly Hue.Instance.Child[] = child;
+        for (const entry of entries) attachChildren(parent, entry);
     }
 }
 
