@@ -11,7 +11,7 @@
         "compile": "rotor build -p tsconfig.build.json --type package && bun run --cwd place compile",
         "build": "bun run compile && rojo build place/default.project.json -o place/release.rbxlx",
         "ui": "bun run compile && rur-native --project place/default.project.json",
-        "format": "bunx prettier --write ./src --write ./place --write ./tests",
+        "format": "bunx prettier --write ./src --write ./place --write ./tests && eslint --fix \"{src,place/src,tests}/**/*.tsx\"",
         "bench": "bun run bench/index.ts",
         "docs:dev": "vitepress dev docs/config",
         "docs:build": "vitepress build docs/config",
