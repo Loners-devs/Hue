@@ -70,6 +70,8 @@ The method pages document the current roblox-ts package. The planned Luau wrappe
 
 | Export | Description |
 | --- | --- |
+| [`createContext`](./create-context) | Create a context provider. |
+| [`useContext`](./use-context) | Read a context value from the active scope. |
 | [`create`](./create) | Create a typed Roblox GUI Instance. |
 | [`mount`](./mount) | Build a GUI Instance in an owned scope. |
 | [`story`](./story) | Adapt a view to a UI Labs story. |
@@ -88,10 +90,10 @@ The method pages document the current roblox-ts package. The planned Luau wrappe
 
 ## Named exports
 
-The named exports are `create`, `mount`, `story`, `root`, `createSignal`, `createMemo`, `createEffect`, `flush`, `untrack`, `getScope`, `onCleanup`, `onSettled`, and `runWithOwner`.
+The named exports are `createContext`, `useContext`, `create`, `mount`, `story`, `root`, `createSignal`, `createMemo`, `createEffect`, `flush`, `untrack`, `getScope`, `onCleanup`, `onSettled`, and `runWithOwner`.
 
 `jsx` and `Fragment` are properties of the default `Hue` object for the JSX transform. They are not named exports. TypeScript UI examples should use JSX; [`create`](./create) remains available as a low-level element factory.
 
 ## Types
 
-Hue declares public types for signals, scopes, GUI tags and properties, plus the global `JSX` element types. See [Types](./types) for the full TypeScript list and [Luau API (planned)](./luau) for the Luau reference status.
+Hue declares public types for signals, context, scopes, GUI tags and properties, plus the global `JSX` element types. See [Types](./types) for the full TypeScript list and [Luau API (planned)](./luau) for the Luau reference status.

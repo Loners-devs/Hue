@@ -14,7 +14,7 @@ function runWithOwner<T>(scope: Hue.Scope, callback: () => T): T | undefined;
 
 ## Usage
 
-The callback runs synchronously with tracking paused. Hue restores the previous owner afterward. Returns the callback result, or `undefined` if the scope has already been disposed.
+The callback runs synchronously with tracking paused. Hue restores the previous owner afterward. Returns the callback result. If the scope has already been disposed, Hue emits a warning, skips the callback, and returns `undefined`.
 
 ## Own an effect created later
 

@@ -18,7 +18,7 @@ import { mount } from "@rbxts/hue";
 
 ```ts
 function mount(
-    callback: () => Hue.Instance.Allowed,
+    callback: () => JSX.Element,
     target?: Hue.Instance.Allowed,
 ): Hue.Scope.Cleanup;
 ```
@@ -27,7 +27,7 @@ function mount(
 
 ### `callback`
 
-Builds and returns one Roblox GUI Instance. The callback runs inside the scope created by `mount`.
+Returns a JSX element. The callback runs inside the new scope. If it returns an accessor, Hue calls it and repeats until it reaches a concrete result.
 
 ### `target`
 
@@ -45,7 +45,7 @@ const dispose = Hue.mount(() => Hue.create("textButton")({ Text: "Play" }), scre
 
 ## Caveats
 
-Return one `GuiBase2d` Instance. Wrap sibling elements in a frame. Disposal destroys the returned view and its descendants, leaving the target intact. Build reactive properties inside the callback so the mount owns their effects.
+The result must resolve to one root Instance. Return an intrinsic element or a component that resolves to one. A fragment or context provider returns an array, so put it inside a frame when mounting it. Disposal destroys the returned view and its descendants, leaving the target intact. Build reactive properties inside the callback so the mount owns their effects.
 
 ## Learn more
 

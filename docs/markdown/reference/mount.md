@@ -2,7 +2,7 @@
 
 Create a `ScreenGui`, build a Hue view, and parent the view to that screen.
 
-`mount` is the entry point when you want Hue to create a view inside an existing GUI hierarchy. The callback runs inside a new root scope, and the returned Instance is parented to `screen`.
+`mount` is the entry point when you want Hue to create a view inside an existing GUI hierarchy. The callback runs inside a new root scope, and the resolved root Instance is parented to `screen`. You can also pass a component with `Hue.mount(() => <Counter />, screen)`.
 
 ## Example
 

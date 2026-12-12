@@ -33,7 +33,7 @@ The initial value, or a function that derives the signal's value from other sign
 
 Optional [`Hue.Signal.Options<T>`](/api/types#signals) settings.
 
-- `name`: optional node name.
+- `name` supplies a label for diagnostics such as `[Hue] createSignal "count"`.
 - `equals`: compare the proposed value with the previous value. If it returns `true`, the write is skipped.
 - `unobserved`: callback field stored on the reactive node. The current graph implementation does not invoke it yet.
 
@@ -51,7 +51,7 @@ Hue.flush();
 
 ## Ownership
 
-A plain signal can live outside a scope. A signal created inside a root stops accepting writes after disposal. Its getter retains the last committed value. Create function-initialized signals inside a scope so Hue can unsubscribe them from their sources.
+A plain signal can live outside a scope. Writing to a disposed signal emits a warning and leaves its value unchanged. Its getter retains the last committed value. Create function-initialized signals inside a scope so Hue can unsubscribe them from their sources.
 
 ## Caveats
 

@@ -42,9 +42,9 @@ function story<Controls extends ReturnControls>(
 
 ### `build`
 
-For the simple overload, a callback that receives the story's target `Frame` and returns one GUI Instance.
+For the simple overload, a callback that receives the story's target `Frame` and returns a JSX element that resolves to one GUI Instance.
 
-For the controls overload, a callback that receives UI Labs story props, including signal-backed controls, and returns one GUI Instance.
+For the controls overload, a callback that receives UI Labs story props, including signal-backed controls, and returns a JSX element that resolves to one GUI Instance.
 
 ### `options`
 
@@ -56,7 +56,7 @@ Returns a UI Labs `FunctionStory` or `GenericStory`, depending on the overload u
 
 ## Caveats
 
-`story` depends on the public types from `@rbxts/ui-labs`. The returned view must resolve to a single Roblox GUI Instance.
+`story` depends on the public types from `@rbxts/ui-labs`. Both overloads use [`mount`](./mount) to resolve component accessors in the story scope. Wrap sibling elements in a frame to supply a single root.
 
 ## Learn more
 

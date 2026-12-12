@@ -56,7 +56,7 @@ const dispose = Hue.mount(() => (
 
 - Event callbacks are connected to the matching Roblox event.
 - Other function-valued properties are interpreted as reactive getters.
-- Child Instances can be passed using `children` or numeric child entries.
+- Pass Instances, nested child arrays, or accessors through `children` or numeric child entries. Hue calls child accessors during attachment and recursively attaches their results. Signal reads in these accessors do not create a reactive child binding.
 - Create bindings inside a mount or root so disposal disconnects events and stops property effects. A standalone `create` call leaves Instance destruction to the caller.
 
 ## Learn more

@@ -23,7 +23,7 @@ const view = (
 );
 ```
 
-The Fragment returns its children as a group; it does not create a Roblox Instance. Configure `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`.
+The fragment returns its children as an array. The frame resolves the component accessor and attaches each label. Mounts and stories still need a single root Instance. Configure `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`.
 
 ## See also
 

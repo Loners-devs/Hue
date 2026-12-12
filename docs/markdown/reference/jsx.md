@@ -1,6 +1,6 @@
 # jsx
 
-Use JSX to describe Roblox UI trees in TypeScript. Hue's JSX factory turns intrinsic tags into Instances and calls component functions with their props.
+Use JSX to describe Roblox UI trees in TypeScript. Hue's JSX factory creates Instances for intrinsic tags and wraps component calls in accessors.
 
 Configure `jsxFactory` as `Hue.jsx` and `jsxFragmentFactory` as `Hue.Fragment` in `tsconfig.json`. The [Quick start](/getting-started) shows the complete setup.
 
@@ -20,7 +20,7 @@ const view = (
 );
 ```
 
-The JSX expression creates a `Frame`, then creates a `TextLabel` from the component's returned element. Component functions receive ordinary typed props.
+The frame resolves the accessor from `<Greeting />` while attaching children. That calls `Greeting` with its typed props and parents the returned label to the frame.
 
 ## See also
 

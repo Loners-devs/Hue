@@ -82,6 +82,13 @@ export default defineConfig({
                     ],
                 },
                 {
+                    text: "Context",
+                    items: [
+                        { text: "createContext", link: "/reference/create-context" },
+                        { text: "useContext", link: "/reference/use-context" },
+                    ],
+                },
+                {
                     text: "Rendering",
                     items: [
                         { text: "create", link: "/reference/create" },
@@ -118,6 +125,13 @@ export default defineConfig({
                         { text: "onSettled", link: "/api/on-settled" },
                         { text: "runWithOwner", link: "/api/run-with-owner" },
                         { text: "flush", link: "/api/flush" },
+                    ],
+                },
+                {
+                    text: "Context",
+                    items: [
+                        { text: "createContext", link: "/api/create-context" },
+                        { text: "useContext", link: "/api/use-context" },
                     ],
                 },
                 {

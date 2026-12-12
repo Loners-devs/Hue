@@ -17,6 +17,13 @@ Copyable examples for Hue's public methods. Each page focuses on using one metho
 | [`onSettled`](/reference/on-settled) | Run a callback once after pending reactive updates finish. |
 | [`runWithOwner`](/reference/run-with-owner) | Run a callback under a captured scope. |
 
+## Context
+
+| Method | Example |
+| --- | --- |
+| [`createContext`](/reference/create-context) | Share a signal across components. |
+| [`useContext`](/reference/use-context) | Read a default or provider override. |
+
 ## Rendering
 
 | Method | Example |

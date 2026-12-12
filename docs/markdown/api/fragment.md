@@ -33,7 +33,7 @@ const children = (
 
 ## Return value
 
-The Fragment factory collects the child values into an array. The children can then be passed to a parent GUI Instance.
+The Fragment factory collects the child values into an array. A parent GUI Instance can resolve and attach the array. Wrap a top-level fragment in a GUI Instance before returning it from `mount` or `story`.
 
 ## Learn more
 

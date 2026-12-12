@@ -38,6 +38,20 @@ const view = (
 
 Hue parents the `TextLabel` to the `Frame`. The `JSX.IntrinsicElements` type maps each tag to properties and events for its Roblox class.
 
+## Deferred children
+
+A component expression such as `<Counter />` produces an accessor. Hue calls it when it attaches the child or resolves the mounted root. You can also pass an accessor as a child yourself.
+
+```tsx
+const view = <frame>{() => <textLabel Text="Built during attachment" />}</frame>;
+```
+
+Child accessors run during attachment. To update a label after attachment, pass an accessor to its `Text` property.
+
+## Sharing state with context
+
+Create a context once, pass shared state through its JSX provider, and read it in descendants with `useContext`. Hue resolves the provider's children in a child scope so each subtree can have its own value. Use a signal or accessor in the value to share reactive state. See the [shared counter example](/reference/create-context).
+
 ## Mounting
 
 Pass a JSX view callback and an optional GUI parent to `Hue.mount`:
@@ -53,6 +67,6 @@ screen.Parent = playerGui;
 const dispose = Hue.mount(() => <Counter />, screen);
 ```
 
-`mount` returns a cleanup function for the mount scope. Disposing a scope runs its registered cleanups and disposes nested scopes.
+`mount` returns a cleanup function for the mount scope. Hue resolves the component inside the mount scope. The result must be one root Instance. Disposal destroys that Instance and runs the scope’s cleanups.
 
 Hue also exposes the lower-level `create(tag)` factory. For its signature, see the [`create` API](/api/create). The [`story` API](/api/story) adapts views to UI Labs stories.

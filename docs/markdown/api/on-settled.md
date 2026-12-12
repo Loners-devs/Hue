@@ -14,7 +14,7 @@ function onSettled(callback: () => void | Hue.Scope.Cleanup): number | undefined
 
 ## Usage
 
-Registration schedules a flush. The callback runs untracked under its original owner unless that scope has been disposed. A returned cleanup belongs to that scope. The current implementation returns the queue length on registration and `undefined` without an owner. The number is not a cancellation handle.
+Registration schedules a flush. The callback runs untracked under its original owner unless that scope has been disposed. A returned cleanup belongs to that scope. The current implementation returns the queue length on registration and emits a warning and returns `undefined` without an owner. The number is not a cancellation handle.
 
 ## Read committed state after setup
 

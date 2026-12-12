@@ -14,7 +14,7 @@ function createMemo<T>(compute: Hue.Accessor<T>): Hue.Accessor<T>;
 
 ## Usage
 
-Hue evaluates the function immediately and tracks its reads. The getter returns the cached result. Recomputing an equal result (`===`) skips downstream updates. Use a scope to release subscriptions.
+Hue evaluates the function immediately and tracks its reads. The getter returns the cached result. Recomputing an equal result (`===`) skips downstream updates. Use a scope to release subscriptions. Reading a disposed memo emits a warning and returns its last cached value.
 
 ## Calculate a discounted price
 

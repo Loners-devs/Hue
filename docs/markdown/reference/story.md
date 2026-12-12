@@ -19,7 +19,7 @@ export = Hue.story((target) => {
 });
 ```
 
-UI Labs passes its target `Frame` to the callback and Hue mounts the returned view there. The example returns a full-size transparent frame. For the controlled overload's options and type signature, see the [`story` API](/api/story).
+UI Labs passes its target `Frame` to the callback and Hue mounts the view there. You can also return a component such as `Hue.story(() => <Preview />)` if it renders a single root Instance. The example returns a full-size transparent frame. For the controlled overload's options and type signature, see the [`story` API](/api/story).
 
 This example uses JSX; configure Hue as the JSX factory as shown in [Quick start](/getting-started).
 

@@ -14,7 +14,7 @@ function onCleanup(callback: Hue.Scope.Cleanup): void;
 
 ## Usage
 
-The callback runs once when the current scope is disposed. Registration outside a live scope does nothing. For cleanup on each effect update, return a function from the effect action.
+The callback runs once when the current scope is disposed. Registration without a live scope emits a warning and skips the callback. For cleanup on each effect update, return a function from the effect action.
 
 ## Disconnect a Roblox event
 

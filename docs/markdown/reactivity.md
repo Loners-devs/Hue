@@ -77,7 +77,7 @@ Tracking determines **what updates**. Ownership determines **when updates stop**
 | State local to one view | Inside [`mount`](/api/mount) or a component it builds |
 | Memo, writable derivation, or effect | Inside [`root`](/api/root), a mount, or a story for automatic cleanup |
 
-Hue accepts ownerless computations. A long-lived source can keep them subscribed after a view closes. They have no individual disposer. Create them under an owner when they need to stop.
+Hue accepts ownerless computations. Creating an ownerless memo or effect emits an `onCleanup` warning because Hue cannot register its disposer. A long-lived source can keep those computations subscribed after a view closes. Create them under an owner when they need to stop.
 
 Use [`onCleanup`](/api/on-cleanup) for resources that live for the whole scope. For deferred setup, capture [`getScope()`](/api/get-scope) and restore it with [`runWithOwner`](/api/run-with-owner). Use [`onSettled`](/api/on-settled) for a one-time action after pending updates.
 

@@ -29,7 +29,7 @@ function jsx<Props extends object, Result extends JSX.Element>(
     tag: (props: Props) => Result,
     props: Props,
     ...children: Hue.Instance.Child[]
-): Result;
+): Hue.Accessor<Result>;
 ```
 
 ## Parameters
@@ -44,11 +44,15 @@ Optional typed Instance properties for intrinsic tags, or the component's props 
 
 ### `children`
 
-Zero or more child values. Intrinsic element children are parented to the created Instance.
+Zero or more child values. Intrinsic elements resolve child accessors and nested arrays during attachment and parent the resulting Instances.
 
 ## Return value
 
-Returns a GUI Instance for an intrinsic tag, the component's return value for a component function, or a child array for a Fragment.
+Returns a GUI Instance for an intrinsic tag, an accessor that calls the component with its props when resolved, or a child array for a Fragment.
+
+## Component timing
+
+A component expression such as `<Counter />` creates an accessor. Hue calls it when an intrinsic element attaches it, a context provider resolves its children, or `mount` resolves the root. This lets a component run under the scope that renders it.
 
 ## Examples
 
