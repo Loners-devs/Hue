@@ -2,7 +2,7 @@
 import Diagnostic from "../diagnostics";
 import Graph from "../graph";
 
-function calculate<T>(node: Hue.Node, value: Hue.MaybeAccessor<T>) {
+function calculate<T>(node: Hue.Node, value: T | (() => T)) {
     if (typeIs(value, "function")) {
         return Graph.run(node, value);
     }
@@ -10,7 +10,7 @@ function calculate<T>(node: Hue.Node, value: Hue.MaybeAccessor<T>) {
     return value;
 }
 
-export default function createSignal<T>(initialValue: Hue.MaybeAccessor<T>, options?: Hue.Signal.Options<T>): Hue.Signal<T> {
+export default function createSignal<T>(initialValue: T | (() => T), options?: Hue.Signal.Options<T>): Hue.Signal<T> {
     const node = Graph.node("createSignal", options?.name);
 
     const derived = typeIs(initialValue, "function");

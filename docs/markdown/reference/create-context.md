@@ -27,7 +27,7 @@ export function mountCounter(target: GuiBase2d) {
         return (
             <frame Size={UDim2.fromOffset(180, 44)}>
                 <CounterContext value={counter}>
-                    <CounterButton />
+                    {() => <CounterButton />}
                 </CounterContext>
             </frame>
         );

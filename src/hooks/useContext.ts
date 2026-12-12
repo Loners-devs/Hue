@@ -13,7 +13,6 @@ export function createContext<T>(defaultValue?: T): Hue.Context<T> {
 
         if (children) {
             const childScope = Graph.scope(scope);
-            scope.children.add(childScope);
             childScope.contexts.set(context, value);
 
             const [success, message] = pcall(() =>

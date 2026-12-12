@@ -30,6 +30,7 @@ declare namespace Hue {
         type Allowed = GuiBase2d;
         type Child = Allowed | Accessor<Child> | readonly Child[] | undefined;
 
+        type ClassByAllowed<T extends Allowed> = ExtractKeys<Pick<CreatableInstances, Name>, T>;
         type ClassByTag = {
             [K in Name as Uncapitalize<K>]: K;
         };
@@ -41,7 +42,8 @@ declare namespace Hue {
             [K in InstanceEventNames<I>]?: I[K] extends RBXScriptSignal<infer Handler> ? Handler : never;
         };
 
-        type PropsFor<P> = { [K in keyof P]?: Hue.MaybeAccessor<P[K]> };
+        type MaybeSignal<T> = T | Signal.Getter<T>;
+        type PropsFor<P> = { [K in keyof P]?: MaybeSignal<P[K]> };
         type Properties<T extends Name> = PropsFor<WritableInstanceProperties<CreatableInstances[T]>> & Events<CreatableInstances[T]>;
         type ParentProps<T extends Name> = Properties<T> & {
             children?: Child;

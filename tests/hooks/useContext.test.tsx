@@ -4,7 +4,7 @@ import { Assert, Test } from "@rbxts/lunit";
 // Internal
 import Hue, { createSignal, createContext, useContext } from "../../src";
 
-class Effect {
+class Context {
     @Test
     public passSignalsAsProps() {
         const initialProps = {
@@ -26,20 +26,20 @@ class Effect {
             Assert.equal(price(), 50);
             rendered = true;
 
-            return <frame />;
+            const frame = new Instance("Frame");
+            Hue.onCleanup(() => frame.Destroy());
+            return frame;
         }
 
-        const dispose = Hue.mount(() => (
-            <frame>
-                <PropsContext value={initialProps}>
-                    <Test />
-                </PropsContext>
-            </frame>
-        ));
+        const dispose = Hue.createRoot(() => {
+            <PropsContext value={initialProps}>
+                {() => <Test />}
+            </PropsContext>;
+        });
 
         dispose();
         Assert.equal(rendered, true);
     }
 }
 
-export = Effect;
+export = Context;

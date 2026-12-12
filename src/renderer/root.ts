@@ -1,7 +1,7 @@
 // Internal
 import Graph from "../graph";
 
-export default function root(setup: () => void): Hue.Scope.Cleanup {
+export default function createRoot(setup: () => void): Hue.Scope.Cleanup {
     const scope = Graph.scope();
     const previous = Graph.currentScope;
 

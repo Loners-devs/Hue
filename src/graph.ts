@@ -143,7 +143,7 @@ class NodeGraph {
         this.schedule();
     }
 
-    public run<T>(node: Node, accessor: Hue.Accessor<T>) {
+    public run<T>(node: Node, accessor: () => T) {
         this.unlink(node);
 
         const previous = this.currentNode;

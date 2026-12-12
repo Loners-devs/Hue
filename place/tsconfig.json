@@ -14,8 +14,8 @@
 		"incremental": true,
 		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo",
 		"jsx": "react",
-		"jsxFactory": "Vide.jsx",
-		"jsxFragmentFactory": "Vide.Fragment",
+		"jsxFactory": "Hue.jsx",
+		"jsxFragmentFactory": "Hue.Fragment",
 		"rootDir": "src",
 		"baseUrl": ".",
 		"outDir": "out/src",
@@ -28,5 +28,5 @@
 			"@server/*": ["src/server/*"]
 		}
 	},
-	"include": ["src"]
+	"include": ["src", "../out/types.d.ts"]
 }

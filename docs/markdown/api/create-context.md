@@ -16,11 +16,11 @@ Declare the context at module scope and reuse that same context in the provider 
 const ThemeContext = createContext("Light");
 
 <ThemeContext value="Dark">
-    <Settings />
+    {() => <Settings />}
 </ThemeContext>
 ```
 
-The provider creates a child scope and resolves its children there. It returns their Instances as a group without adding a wrapper Instance. Put the provider inside an intrinsic element if the mount or story needs a single root.
+Pass a callback as the provider's child. The provider creates a child scope and calls the callback there. It returns the resulting Instances as a group without adding a wrapper Instance.
 
 The optional default is used when no provider in the scope chain supplies a value. To share changing state, pass a signal, an accessor, or an object containing them as the provider value.
 

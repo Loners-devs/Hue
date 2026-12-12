@@ -12,7 +12,7 @@ import Graph from "../graph";
 import createSignal from "../nodes/createSignal";
 
 // Render
-import mount from "./mount";
+import render from "./render";
 
 type Build = (target: Frame) => JSX.Element;
 type StoryOptions<C> = { name?: string; summary?: string; controls: C };
@@ -30,14 +30,14 @@ export default function story(build: Build): FunctionStory;
 export default function story<C extends ReturnControls>(options: StoryOptions<C>, build: ControlledBuild<C>): GenericStory<StoryOptions<C>>;
 export default function story<C extends ReturnControls>(options: StoryOptions<C> | Build, build?: ControlledBuild<C>): FunctionStory | GenericStory<StoryOptions<C>> {
     if (typeIs(options, "function")) {
-        return (target: Frame) => mount(() => options(target), target);
+        return (target: Frame) => render(() => options(target), target);
     }
 
     assert(build !== undefined, "A controlled story needs a build function");
     return CreateGenericStory<StoryOptions<C>>(options, (rawProps) => {
         const props = rawProps as IntrinsicProps & GenericProps<C>;
 
-        return mount(() => {
+        return render(() => {
             const lastControlValues = new Map<ControlSignal<unknown>, unknown>();
             const controls = CreateControlStates(props.converted, props.controls, (initial: unknown): ControlSignal<unknown> => {
                 const [read, write] = createSignal(initial);

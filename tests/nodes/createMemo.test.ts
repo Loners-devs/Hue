@@ -10,7 +10,7 @@ class Memo {
         const [price, setPrice] = createSignal(100, { name: "price" });
         const [discount, setDiscount] = createSignal(0.5, { name: "discount" });
 
-        Hue.root(() => {
+        Hue.createRoot(() => {
             const discountPrice = createMemo(() => price() * discount());
 
             Assert.equal(discountPrice(), 50);

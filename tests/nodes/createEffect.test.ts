@@ -10,7 +10,7 @@ class Effect {
         const [price, setPrice] = createSignal(100);
         const [discount, setDiscount] = createSignal(price() * 0.5);
 
-        Hue.root(() => {
+        Hue.createRoot(() => {
             createEffect(price, (current) => {
                 setDiscount(current * 0.5);
             });

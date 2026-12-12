@@ -67,7 +67,7 @@ export function mountTheme(target: GuiBase2d) {
     return Hue.mount(() => (
         <frame>
             <Theme value="Dark">
-                <ThemeLabel />
+                {() => <ThemeLabel />}
             </Theme>
         </frame>
     ), target);

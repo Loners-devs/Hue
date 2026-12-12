@@ -10,11 +10,12 @@ import createEffect from "./nodes/createEffect";
 import createMemo from "./nodes/createMemo";
 
 // Render
-import jsx, { Fragment } from "./render/jsx";
-import create from "./render/create";
-import story from "./render/story";
-import mount from "./render/mount";
-import root from "./render/root";
+import jsx, { Fragment } from "./renderer/jsx";
+import createRoot from "./renderer/root";
+import render from "./renderer/render";
+import create from "./renderer/create";
+import apply from "./renderer/apply";
+import story from "./renderer/story";
 
 const flush = () => Graph.flush();
 const untrack = <T>(accessor: Hue.Accessor<T>) => Graph.untrack(accessor);
@@ -26,11 +27,13 @@ const runWithOwner = <T>(scope: Hue.Scope, callback: () => T) => Graph.runWithOw
 
 export { useContext, createContext };
 export { flush, untrack, getScope, onCleanup, onSettled, runWithOwner };
-export { create, mount, story, root, createSignal, createEffect, createMemo };
+export { createRoot, create, render, apply, story, createSignal, createEffect, createMemo };
 
 const runtime = {
+    createRoot,
     create,
-    mount,
+    render,
+    apply,
     story,
 
     useContext,
@@ -44,7 +47,6 @@ const runtime = {
     onSettled,
     runWithOwner,
 
-    root,
     createSignal,
     createEffect,
     createMemo,

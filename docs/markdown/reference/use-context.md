@@ -23,7 +23,7 @@ export function mountLabels(target: GuiBase2d) {
         <frame Size={UDim2.fromOffset(180, 48)}>
             <ThemeLabel y={0} />
             <ThemeContext value="Dark">
-                <ThemeLabel y={24} />
+                {() => <ThemeLabel y={24} />}
             </ThemeContext>
         </frame>
     ), target);
