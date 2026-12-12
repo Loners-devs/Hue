@@ -17,7 +17,7 @@ declare namespace Hue {
 
     type Context<T> = (props: Hue.Context.Props<T>) => Hue.Instance.Allowed[];
     namespace Context {
-        type Props<T> = { value: T; children?: Hue.Instance.Child[] };
+        type Props<T> = { value: T; children?: Hue.Instance.Child };
     }
 
     type Node = import("./graph").Node;
@@ -28,7 +28,7 @@ declare namespace Hue {
 
     namespace Instance {
         type Allowed = GuiBase2d;
-        type Child = Allowed | Accessor<Child> | readonly Child[] | undefined;
+        type Child = Allowed | ((parent: Instance) => Child) | readonly Child[] | undefined;
 
         type ClassByAllowed<T extends Allowed> = ExtractKeys<Pick<CreatableInstances, Name>, T>;
         type ClassByTag = {
@@ -54,6 +54,10 @@ declare namespace Hue {
 
 declare namespace JSX {
     type Element = Hue.Instance.Allowed | readonly Hue.Instance.Child[] | Hue.Accessor<Hue.Instance.Child>;
+
+    interface ElementChildrenAttribute {
+        children: unknown;
+    }
 
     type IntrinsicElements = {
         [Tag in Hue.Instance.Tag]: Hue.Instance.ParentProps<Hue.Instance.ClassByTag[Tag]>;
