@@ -1,6 +1,9 @@
 // Internal
 import Graph from "./graph";
 
+// Hooks
+import useContext, { createContext } from "./hooks/useContext";
+
 // Nodes
 import createSignal from "./nodes/createSignal";
 import createEffect from "./nodes/createEffect";
@@ -21,6 +24,7 @@ const onCleanup = (callback: Hue.Scope.Cleanup) => Graph.onCleanup(callback);
 const onSettled = (callback: () => void | Hue.Scope.Cleanup) => Graph.onSettled(callback);
 const runWithOwner = <T>(scope: Hue.Scope, callback: () => T) => Graph.runWithOwner(scope, callback);
 
+export { useContext, createContext };
 export { flush, untrack, getScope, onCleanup, onSettled, runWithOwner };
 export { create, mount, story, root, createSignal, createEffect, createMemo };
 
@@ -28,6 +32,9 @@ const runtime = {
     create,
     mount,
     story,
+
+    useContext,
+    createContext,
 
     flush,
     untrack,
